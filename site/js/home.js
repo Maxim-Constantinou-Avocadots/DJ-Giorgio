@@ -153,8 +153,11 @@ $$("[data-eq]").forEach((box) => {
   if (!box.hasAttribute("data-interactive")) return;
 
   const host = box.closest("section");
-  // Scale the graphic to the hero so it fits short screens.
-  const fit = () => box.style.setProperty("--hs", Math.min(1, (host.offsetHeight * 0.94) / 810).toFixed(3));
+  // Scale the graphic so it fits the hero: its height, and beside the headline on wide screens.
+  const fit = () => {
+    const w = host.offsetWidth, byWidth = w > 1000 ? (w * 0.46) / 711 : 1;
+    box.style.setProperty("--hs", Math.min(1, (host.offsetHeight * 0.88) / 810, byWidth).toFixed(3));
+  };
   fit();
   if ("ResizeObserver" in window) new ResizeObserver(fit).observe(host); else window.addEventListener("resize", fit);
   host.addEventListener("pointermove", (e) => {
