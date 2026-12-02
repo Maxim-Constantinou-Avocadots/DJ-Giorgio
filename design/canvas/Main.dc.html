@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Giorgio Andreou — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&amp;family=Inter:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}body{margin:0;background:#000;color:#fff;font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:#fff}a:hover{color:#fff}button,input,select,textarea{font:inherit}::selection{background:#002EFE;color:#fff}
+.dsp{font-family:'Inter Tight',Inter,sans-serif;letter-spacing:-.025em}.wrap{max-width:1280px;margin:0 auto;padding:0 40px;position:relative}.mut{color:#a1a1aa}.lbl{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:#a1a1aa}.lbl::before{content:'';width:8px;height:20px;border-radius:9px;background:#002EFE}.lbl.w{color:#fff}.lbl.w::before{background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .4s}.btn:hover{transform:translateY(-2px)}.btn:focus-visible,.day:focus-visible,.chip:focus-visible,.tile:focus-visible,.row:focus-visible,.ib:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.b-blue{background:#002EFE;color:#fff}.b-blue:hover{background:#1f47ff;color:#fff;box-shadow:0 14px 40px -12px rgba(0,46,254,.9)}.b-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}.b-ghost:hover{box-shadow:inset 0 0 0 1px #fff;color:#fff}.b-coral{background:#EF6352;color:#000}.b-coral:hover{background:#ff7663;color:#000}.b-black{background:#000;color:#fff}.b-black:hover{background:#15151a;color:#fff}.b-white{background:#fff;color:#000}.b-white:hover{background:#e8ecff;color:#000}
+.ib{width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,background .2s}.ib:hover{border-color:#fff;background:rgba(255,255,255,.06)}.nl{color:rgba(255,255,255,.7);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}.nl:hover{color:#fff}
+.lay{position:absolute;inset:0;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}.l1{transform:translate3d(calc(var(--px,0)*.5px),calc(var(--py,0)*.5px),0)}.l2{transform:translate3d(calc(var(--px,0)*1px),calc(var(--py,0)*1px),0)}.l3{transform:translate3d(calc(var(--px,0)*1.6px),calc(var(--py,0)*1.6px),0)}.pw{position:absolute}.pl{width:100%;height:100%;transition:transform .1s linear}.pi{width:100%;height:100%;border-radius:999px;background:#002EFE;animation:bob 6s ease-in-out infinite}.pi.thin{background:#EF6352}.blk .pi{background:#000}.live .pi{animation-play-state:paused}.d1{animation-delay:-1.2s}.d2{animation-delay:-2.4s}.d3{animation-delay:-3.6s}.d4{animation-delay:-4.8s}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-16px) scaleY(.88)}}@keyframes up{from{opacity:0;transform:translateY(105%)}to{opacity:1;transform:none}}@keyframes mq{to{transform:translateX(-50%)}}@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.ln{display:block;overflow:hidden;padding-bottom:.04em}.ln>span{display:block;animation:up 1.15s cubic-bezier(.2,.8,.2,1) both}.fi{animation:pop 1.1s cubic-bezier(.2,.8,.2,1) both}.rv-on [data-rv]{opacity:0;transform:translateY(40px);transition:opacity 1.1s cubic-bezier(.2,.8,.2,1),transform 1.1s cubic-bezier(.2,.8,.2,1)}.rv-on [data-rv].in{opacity:1;transform:none}
+.mq{display:flex;align-items:center;width:max-content;animation:mq 42s linear infinite}.mqw:hover .mq{animation-play-state:paused}.eqi{display:inline-flex;align-items:flex-end;gap:2px;height:14px}.eqi i{display:block;width:3px;height:14px;border-radius:3px;background:currentColor;transform:scaleY(.3);transform-origin:50% 100%}.eqi.on i{animation:eq .8s ease-in-out infinite}.eqi.on i:nth-child(2){animation-delay:-.3s}.eqi.on i:nth-child(3){animation-delay:-.55s}.eqi.on i:nth-child(4){animation-delay:-.15s}
+.ph{position:relative;overflow:hidden;border-radius:24px;background:#002EFE}.ph img{width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:luminosity;filter:contrast(1.08);transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}.ph:hover img{transform:scale(1.05);mix-blend-mode:normal}
+.svc{position:relative;background:#000;border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:20px;min-height:460px;text-decoration:none;color:#fff;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s}.svc:hover{transform:translateY(-10px);color:#fff;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}.bars{display:flex;align-items:center;gap:6px;height:48px}.bars i{display:block;width:10px;border-radius:9px;background:#002EFE;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.bars i.c{width:4px;background:#EF6352}.svc:hover .bars i{transform:scaleY(1.5)}.svc:hover .bars i:nth-child(2n){transform:scaleY(.6)}.ar{transition:transform .4s}.svc:hover .ar,.row:hover .ar{transform:translateX(6px)}
+.day{position:relative;aspect-ratio:1/.9;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#0c0c10;color:#fff;padding:10px 11px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s;font-family:'Inter Tight',sans-serif}.day:hover{transform:translateY(-3px)}.day.open:hover{border-color:#fff;background:#14141a}.rq{font-size:11px;color:#fff;opacity:0;transition:opacity .2s}.day.open:hover .rq{opacity:1}.ct{font-size:11px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day.booked{background:#002EFE;border-color:#002EFE}.day.private{background:repeating-linear-gradient(135deg,rgba(0,46,254,.6) 0 2px,transparent 2px 9px),#06061a;border-color:rgba(0,46,254,.7)}.day.past{opacity:.32;cursor:default}.day.past:hover{transform:none;border-color:rgba(255,255,255,.1)}.day.sel{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}.day.today .n::after{content:'';display:inline-block;width:6px;height:6px;border-radius:9px;background:#EF6352;margin-left:6px;vertical-align:middle}.sw{width:16px;height:16px;border-radius:5px;display:inline-block}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;cursor:pointer;font-size:14px;transition:background .2s,border-color .2s}.chip:hover{border-color:#fff}.chip.on{background:#002EFE;border-color:#002EFE}.tile{text-align:left;padding:18px 20px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:#0d0d11;color:#fff;cursor:pointer;transition:transform .3s,border-color .2s,background .2s;display:flex;flex-direction:column;gap:2px;min-height:84px}.tile:hover{border-color:#fff;transform:translateY(-2px)}.tile.on{background:#002EFE;border-color:#002EFE}
+.fld{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#a1a1aa;font-weight:500}.fld input,.fld select,.fld textarea{min-height:50px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:#0d0d11;color:#fff;font-size:16px;outline:none;color-scheme:dark;transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#002EFE;box-shadow:0 0 0 3px rgba(0,46,254,.35)}.fld input[type=range]{padding:0;min-height:44px;accent-color:#002EFE;border:0;background:transparent;box-shadow:none}.er{color:#ff8a7a;font-size:13px}
+.row{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:18px;background:#0c0c10;border:1px solid rgba(255,255,255,.08);cursor:pointer;color:#fff;text-align:left;width:100%;transition:border-color .2s,transform .35s cubic-bezier(.2,.8,.2,1)}.row:hover{border-color:rgba(255,255,255,.45);transform:translateX(4px)}.bdg{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}.bdg.live{background:#002EFE}.bdg.priv{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#d4d4d8}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .35s both}.mbox{width:min(1100px,100%);max-height:calc(100vh - 48px);overflow:auto;background:#08080a;border:1px solid rgba(255,255,255,.12);border-radius:28px;animation:pop .55s cubic-bezier(.2,.8,.2,1) both}.pg{flex:1;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#71717a}.pg i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.12);transition:background .5s}.pg.on{color:#fff}.pg.on i{background:#002EFE}.stp{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.gcal{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}.gm{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.gf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.gal{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:300px 300px;gap:16px}.mbtn{display:none!important}
+@media(max-width:1000px){.g2,.gcal,.gm{grid-template-columns:minmax(0,1fr);gap:48px}.g3{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:1fr 1fr;grid-template-rows:260px 260px 260px}.gal>:first-child{grid-row:span 1!important}.nlinks,.hide-m{display:none!important}.mbtn{display:inline-flex!important}.heq{right:-300px!important;opacity:.5}.rail{display:none!important}}
+@media(max-width:600px){.wrap{padding:0 20px}.g7{gap:4px}.day{padding:6px;border-radius:10px}.day .ct,.day .rq{display:none}.gf{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:280px}.heq{transform:translateY(-50%) scale(.55)!important;transform-origin:100% 50%;right:-200px!important}.svc{min-height:0}.mbox{border-radius:22px}.modal{padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv-on [data-rv]{opacity:1;transform:none}}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="background: #000; color: #fff; min-height: 100vh">
+
+<sc-if value="{{gate}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 24px; text-align: center; animation: fade .6s both">
+<img src="/_blob/6e761f6f7ac51410f725c5e943b434c0" alt="" style="width: 120px; height: auto; animation: pulse 2.4s ease-in-out infinite">
+<img src="/_blob/6b1345706c9cfc2a5a7d268104137077" alt="Giorgio Andreou" style="width: 260px; height: auto">
+<p style="margin: 0; color: #a1a1aa; max-width: 360px">Turn the sound on for the full experience.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<button type="button" class="btn b-blue" onClick="{{enterSound}}"><span class="eqi on"><i></i><i></i><i></i><i></i></span>Enter with sound</button>
+<button type="button" class="btn b-ghost" onClick="{{enterQuiet}}">Enter quietly</button>
+</div>
+</div>
+</sc-if>
+
+<header class="nav" style="position: sticky; top: 0; z-index: 50; background: rgba(0,0,0,.6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.08)">
+<div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px">
+<a href="#top" aria-label="Giorgio Andreou, home" style="display: flex; align-items: center; gap: 14px; text-decoration: none">
+<img src="/_blob/e0d816e7c76a2992e1d5061c3f80b827" alt="" style="height: 30px; width: auto">
+<img src="/_blob/eee362fdd05604e3b57d1f2f43c10229" alt="Giorgio Andreou" style="height: 15px; width: auto">
+</a>
+<nav class="nlinks" aria-label="Main" style="display: flex; gap: 34px">
+<a class="nl" href="#about">About</a><a class="nl" href="#services">Services</a><a class="nl" href="#calendar">Calendar</a><a class="nl" href="#gallery">Gallery</a><a class="nl" href="#contact">Contact</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" class="ib" onClick="{{toggleSound}}" aria-label="{{soundLabel}}"><span class="{{eqCls}}"><i></i><i></i><i></i><i></i></span></button>
+<a class="btn b-blue hide-m" href="#calendar" style="min-height: 44px; padding: 0 20px; font-size: 14px">Check availability</a>
+<button type="button" class="ib mbtn" onClick="{{toggleMenu}}" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5h14M2 13h14"></path></svg></button>
+</div>
+</div>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div class="wrap fi" style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 20px">
+<a class="nl dsp" href="#about" onClick="{{toggleMenu}}" style="font-size: 28px; padding: 6px 0">About</a><a class="nl dsp" href="#services" onClick="{{toggleMenu}}" style="font-size: 28px; padding: 6px 0">Services</a><a class="nl dsp" href="#calendar" onClick="{{toggleMenu}}" style="font-size: 28px; padding: 6px 0">Calendar</a><a class="nl dsp" href="#gallery" onClick="{{toggleMenu}}" style="font-size: 28px; padding: 6px 0">Gallery</a><a class="nl dsp" href="#contact" onClick="{{toggleMenu}}" style="font-size: 28px; padding: 6px 0">Contact</a>
+<a class="btn b-blue" href="#calendar" onClick="{{toggleMenu}}" style="margin-top: 12px">Check availability</a>
+</div>
+</sc-if>
+</header>
+
+<section id="top" ref="{{heroRef}}" onMouseMove="{{heroMove}}" onMouseLeave="{{heroLeave}}" style="position: relative; min-height: 860px; overflow: hidden; background: #000; display: flex; flex-direction: column">
+<div class="heq" aria-hidden="true" style="position: absolute; right: -40px; top: 50%; transform: translateY(-50%); width: 711px; height: 810px">
+<div class="lay l1"><sc-for list="{{pills1}}" as="p" hint-placeholder-count="5"><div class="pw" style="left: {{p.l}}px; top: {{p.t}}px; width: {{p.w}}px; height: {{p.h}}px"><div class="pl"><div class="{{p.cls}}"></div></div></div></sc-for></div>
+<div class="lay l2"><sc-for list="{{pills2}}" as="p" hint-placeholder-count="5"><div class="pw" style="left: {{p.l}}px; top: {{p.t}}px; width: {{p.w}}px; height: {{p.h}}px"><div class="pl"><div class="{{p.cls}}"></div></div></div></sc-for></div>
+<div class="lay l3"><sc-for list="{{pills3}}" as="p" hint-placeholder-count="5"><div class="pw" style="left: {{p.l}}px; top: {{p.t}}px; width: {{p.w}}px; height: {{p.h}}px"><div class="pl"><div class="{{p.cls}}"></div></div></div></sc-for></div>
+</div>
+<div class="wrap" style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 110px; padding-bottom: 150px; z-index: 2; width: 100%">
+<p class="fi" style="margin: 0 0 28px; font-size: 15px; color: #d4d4d8; animation-delay: .05s">DJ for weddings, private celebrations and corporate events</p>
+<h1 class="dsp" style="margin: 0; font-weight: 800; text-transform: uppercase; font-size: clamp(52px, 8.6vw, 128px); line-height: .9; letter-spacing: -.04em">
+<span class="ln"><span style="animation-delay: .1s">There for</span></span><span class="ln"><span style="animation-delay: .2s">your life’s</span></span><span class="ln"><span style="animation-delay: .3s">biggest</span></span><span class="ln"><span style="animation-delay: .4s">moments</span></span>
+</h1>
+<p class="fi" style="margin: 32px 0 0; max-width: 470px; font-size: 19px; line-height: 1.55; color: #d4d4d8; animation-delay: .6s">We don’t just make music. We design sound for your life’s biggest moments.</p>
+<div class="fi" style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 40px; animation-delay: .75s">
+<a class="btn b-blue" href="#calendar">Check availability<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+<a class="btn b-ghost" href="#contact">Get in touch</a>
+</div>
+</div>
+<div class="wrap fi" style="position: absolute; left: 0; right: 0; bottom: 36px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #a1a1aa; animation-delay: 1s">
+<span>Based in Cyprus · Available internationally</span>
+<span class="hide-m">Official resident DJ for Haze Team Cy</span>
+<button type="button" class="btn b-ghost" onClick="{{toggleSound}}" style="min-height: 44px; padding: 0 18px; font-size: 14px; background: rgba(0,0,0,.5)"><span class="{{eqCls}}"><i></i><i></i><i></i><i></i></span>{{soundCta}}</button>
+</div>
+</section>
+
+<section aria-label="Where Giorgio has played" class="mqw" style="background: #002EFE; overflow: hidden; padding: 30px 0">
+<div class="mq dsp" style="font-weight: 700; font-size: 60px; line-height: 1; text-transform: uppercase; letter-spacing: -.03em">
+<sc-for list="{{cities}}" as="c" hint-placeholder-count="12"><span style="display: inline-flex; align-items: center; gap: 40px; padding-right: 40px">{{c}}<i style="display: block; width: 14px; height: 38px; border-radius: 9px; background: #fff"></i></span></sc-for>
+</div>
+</section>
+
+<section id="about" style="padding: 160px 0; background: #000">
+<div class="wrap g2" style="align-items: center">
+<div data-rv="" style="display: flex; flex-direction: column; gap: 28px">
+<span class="lbl">About Giorgio</span>
+<h2 class="dsp" style="margin: 0; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.02; font-weight: 700">His musical approach goes beyond genres.</h2>
+<p style="margin: 0; font-size: 18px; color: #d4d4d8">With a strong passion for music and years of experience behind the decks, DJ Giorgio Andreou is a Cyprus-based professional DJ who has performed across Cyprus, Greece and international destinations, building a reputation for his musical versatility, technical skills and ability to connect with audiences.</p>
+<p style="margin: 0; font-size: 17px; color: #a1a1aa">From sophisticated and uplifting sounds to energetic dancefloor moments, he believes that great music should reflect the occasion, complement the atmosphere and bring people together.</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 28px; margin-top: 8px">
+<div><div class="dsp" style="font-size: 48px; font-weight: 700; line-height: 1">4</div><div class="mut" style="font-size: 14px; margin-top: 8px">Cyprus cities</div></div>
+<div><div class="dsp" style="font-size: 48px; font-weight: 700; line-height: 1">8</div><div class="mut" style="font-size: 14px; margin-top: 8px">Countries played</div></div>
+<div><div class="dsp" style="font-size: 48px; font-weight: 700; line-height: 1">Resident</div><div class="mut" style="font-size: 14px; margin-top: 8px">DJ, Haze Team Cy</div></div>
+</div>
+<a class="btn b-ghost" href="#about" style="align-self: flex-start; margin-top: 8px">More about Giorgio<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+<div data-rv="" class="ph" style="height: 640px; transition-delay: .15s">
+<img src="/_blob/11761ca1a0ff3a45d1e86022a071475a" alt="Guests dancing at a DJ set">
+<span style="position: absolute; left: 20px; bottom: 20px; font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.6); color: #e4e4e7">Placeholder photo</span>
+</div>
+</div>
+</section>
+
+<section id="services" style="background: #002EFE; padding: 150px 0 120px">
+<div class="wrap">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 64px">
+<div style="display: flex; flex-direction: column; gap: 24px; max-width: 760px">
+<span class="lbl w">Services</span>
+<h2 class="dsp" style="margin: 0; font-size: clamp(40px, 5vw, 72px); line-height: .98; font-weight: 700; text-transform: uppercase; letter-spacing: -.035em">Weddings, celebrations and corporate events</h2>
+</div>
+<p style="margin: 0; max-width: 380px; font-size: 17px; color: #fff">Book the DJ performance on its own, or together with professional sound and lighting solutions.</p>
+</div>
+<div class="g3">
+<sc-for list="{{services}}" as="s" hint-placeholder-count="3">
+<div data-rv="" style="display: flex; transition-delay: {{s.delay}}s"><a class="svc" href="#services" style="flex: 1">
+<div class="bars" aria-hidden="true"><i style="height: 20px"></i><i style="height: 44px"></i><i class="c" style="height: 26px"></i><i style="height: 32px"></i><i style="height: 16px"></i></div>
+<h3 class="dsp" style="margin: 0; font-size: 32px; line-height: 1.05; font-weight: 700">{{s.title}}</h3>
+<p style="margin: 0; font-size: 17px; color: #d4d4d8">{{s.lead}}</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #a1a1aa; flex: 1">
+<sc-for list="{{s.items}}" as="it" hint-placeholder-count="3"><li style="display: flex; gap: 12px; align-items: baseline"><i style="flex: none; width: 6px; height: 14px; border-radius: 9px; background: #002EFE; transform: translateY(2px)"></i>{{it}}</li></sc-for>
+</ul>
+<span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600">Explore<svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+</a></div>
+</sc-for>
+</div>
+<div data-rv="" style="margin-top: 20px; background: #000; border-radius: 28px; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap">
+<span class="dsp" style="font-size: 22px; font-weight: 600">Build your setup</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<span class="bdg live" style="font-size: 14px; padding: 10px 16px">DJ performance</span><span style="color: #71717a">+</span><span class="bdg priv" style="font-size: 14px; padding: 10px 16px">Professional sound</span><span style="color: #71717a">+</span><span class="bdg priv" style="font-size: 14px; padding: 10px 16px">Lighting</span><span style="color: #71717a">+</span><span class="bdg priv" style="font-size: 14px; padding: 10px 16px">Optional extras</span>
+</div>
+<span class="mut" style="font-size: 14px">Sound, lighting and extras available upon request</span>
+</div>
+</div>
+</section>
+
+<section id="calendar" style="padding: 160px 0; background: #000">
+<div class="wrap">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 56px">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<span class="lbl">Calendar &amp; booking</span>
+<h2 class="dsp" style="margin: 0; font-size: clamp(48px, 7vw, 104px); line-height: .9; font-weight: 800; text-transform: uppercase; letter-spacing: -.04em">Pick your date</h2>
+</div>
+<p style="margin: 0; max-width: 400px; font-size: 17px; color: #a1a1aa">Blue dates are booked. Tap one to see the event. Every open date can be requested in about a minute.</p>
+</div>
+<div class="gcal">
+<div data-rv="" style="background: #08080b; border: 1px solid rgba(255,255,255,.1); border-radius: 28px; padding: 28px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px">
+<div class="dsp" style="font-size: 40px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: -.03em">{{monthName}} <span style="color: #52525b">{{yearName}}</span></div>
+<div style="display: flex; gap: 8px">
+<button type="button" class="ib" onClick="{{prevMonth}}" aria-label="Previous month" style="width: 48px; height: 48px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"></path></svg></button>
+<button type="button" class="ib" onClick="{{nextMonth}}" aria-label="Next month" style="width: 48px; height: 48px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button>
+</div>
+</div>
+<div class="g7" style="margin-bottom: 8px; font-size: 12px; color: #71717a; font-weight: 600; text-align: center">
+<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+</div>
+<div class="g7">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+<sc-if value="{{d.blank}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+<sc-if value="{{d.real}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="{{d.cls}}" onClick="{{d.pick}}" aria-label="{{d.aria}}"><span class="n" style="font-size: 20px; font-weight: 700; line-height: 1">{{d.num}}</span><span class="ct">{{d.ct}}</span><span class="rq" style="position: absolute; right: 10px; top: 10px">+</span></button>
+</sc-if>
+</sc-for>
+</div>
+<div style="display: flex; gap: 22px; flex-wrap: wrap; margin-top: 22px; font-size: 13px; color: #a1a1aa; align-items: center">
+<span style="display: inline-flex; gap: 8px; align-items: center"><i class="sw" style="background: #002EFE"></i>Booked event</span>
+<span style="display: inline-flex; gap: 8px; align-items: center"><i class="sw" style="background: repeating-linear-gradient(135deg,rgba(0,46,254,.8) 0 2px,#06061a 2px 6px); box-shadow: inset 0 0 0 1px rgba(0,46,254,.8)"></i>Private booking</span>
+<span style="display: inline-flex; gap: 8px; align-items: center"><i class="sw" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.4)"></i>Open, tap to request</span>
+<span style="margin-left: auto; font-size: 12px; color: #71717a">Sample dates for the prototype</span>
+</div>
+</div>
+<div data-rv="" style="display: flex; flex-direction: column; gap: 16px; transition-delay: .15s">
+<div class="fi" style="background: #0c0c10; border: 1px solid rgba(255,255,255,.1); border-radius: 28px; padding: 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; font-size: 13px">
+<span style="color: #d4d4d8; font-weight: 600">{{panel.label}}</span>
+<sc-if value="{{panel.showNext}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clearSel}}" style="background: none; border: 0; color: #fff; text-decoration: underline; cursor: pointer; font-size: 13px; min-height: 32px">Show next date</button></sc-if>
+</div>
+<div style="display: flex; gap: 20px; align-items: center">
+<div style="flex: none; {{panel.blockStyle}}"><span style="font-size: 12px; font-weight: 600">{{panel.dow}}</span><span class="dsp" style="font-size: 52px; font-weight: 800; line-height: .95">{{panel.dnum}}</span><span style="font-size: 12px; font-weight: 600">{{panel.mon}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div class="dsp" style="font-size: 28px; font-weight: 700; line-height: 1.05; text-transform: uppercase">{{panel.title}}</div>
+<div style="color: #d4d4d8; font-size: 15px">{{panel.meta}}</div>
+<div style="color: #a1a1aa; font-size: 14px">{{panel.time}}</div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; color: #a1a1aa; font-weight: 600; margin: 8px 0 0 4px">Upcoming</div>
+<sc-for list="{{upcoming}}" as="u" hint-placeholder-count="5">
+<button type="button" class="row" onClick="{{u.pick}}">
+<span style="flex: none; {{u.blockStyle}}"><span class="dsp" style="font-size: 22px; font-weight: 800; line-height: 1">{{u.dnum}}</span><span style="font-size: 10px; font-weight: 600">{{u.mon}}</span></span>
+<span style="flex: 1; display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{u.title}}</span><span style="font-size: 13px; color: #a1a1aa">{{u.meta}}</span></span>
+<span class="{{u.badgeCls}}">{{u.badge}}</span>
+</button>
+</sc-for>
+<div style="border: 1px dashed rgba(255,255,255,.22); border-radius: 22px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<span style="color: #d4d4d8; font-size: 15px; max-width: 220px">Have a date in mind that isn’t this month?</span>
+<button type="button" class="btn b-white" onClick="{{openBlank}}" style="min-height: 46px">Request a booking</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="gallery" style="background: #fff; color: #000; padding: 150px 0">
+<div class="wrap">
+<div data-rv="" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<span class="lbl" style="color: #3f3f46">Gallery</span>
+<h2 class="dsp" style="margin: 0; font-size: clamp(48px, 7vw, 104px); line-height: .9; font-weight: 800; text-transform: uppercase; letter-spacing: -.04em">Moments</h2>
+</div>
+<a class="btn b-black" href="#gallery">View the gallery<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+</div>
+<div class="gal">
+<div data-rv="" class="ph" style="grid-row: span 2"><img src="/_blob/3edd44020c82a522644350135d9247e6" alt="Friends celebrating a birthday with gold balloons"></div>
+<div data-rv="" style="background: #002EFE; color: #fff; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; transition-delay: .1s"><img src="/_blob/e0d816e7c76a2992e1d5061c3f80b827" alt="" style="width: 54px; height: auto"><span class="dsp" style="font-size: 44px; font-weight: 800; line-height: .92; text-transform: uppercase; letter-spacing: -.03em">You can just dance.</span></div>
+<div data-rv="" class="ph" style="grid-row: span 2; transition-delay: .2s"><img src="/_blob/11761ca1a0ff3a45d1e86022a071475a" alt="Crowd dancing under stage lights" style="object-position: 70% 50%"></div>
+<div data-rv="" style="background: #000; color: #fff; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; transition-delay: .3s"><img src="/_blob/6e761f6f7ac51410f725c5e943b434c0" alt="" style="width: 54px; height: auto"><span style="font-size: 15px; color: #a1a1aa">Weddings, destination weddings, private celebrations and corporate events, in Cyprus and beyond.</span></div>
+</div>
+<p style="margin: 18px 0 0; font-size: 13px; color: #52525b">Placeholder photos from the brand presentation; final event photography to come.</p>
+</div>
+</section>
+
+<section id="contact" style="position: relative; overflow: hidden; background: #002EFE; padding: 170px 0">
+<div class="blk heq" aria-hidden="true" style="position: absolute; right: -120px; top: 50%; transform: translateY(-50%); width: 711px; height: 810px; opacity: .9">
+<sc-for list="{{pillsAll}}" as="p" hint-placeholder-count="16"><div class="pw" style="left: {{p.l}}px; top: {{p.t}}px; width: {{p.w}}px; height: {{p.h}}px"><div class="{{p.cls}}"></div></div></sc-for>
+</div>
+<div class="wrap" data-rv="" style="display: flex; flex-direction: column; gap: 30px">
+<span class="lbl w">Contact</span>
+<h2 class="dsp" style="margin: 0; font-size: clamp(48px, 7.4vw, 112px); line-height: .9; font-weight: 800; text-transform: uppercase; letter-spacing: -.04em; max-width: 900px">Let’s make your event unforgettable</h2>
+<p style="margin: 0; max-width: 520px; font-size: 19px">Planning a wedding, private celebration or corporate event? Get in touch to check availability and receive a personalised proposal.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<button type="button" class="btn b-black" onClick="{{openBlank}}">Check availability</button>
+<a class="btn b-white" href="https://wa.me/35796552794">WhatsApp Giorgio</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; max-width: 860px; border-top: 1px solid rgba(255,255,255,.35); padding-top: 28px; margin-top: 16px; font-size: 15px">
+<div><div style="font-size: 13px; opacity: .8">Email</div><div style="font-weight: 600">George.an@hotmail.com</div></div>
+<div><div style="font-size: 13px; opacity: .8">Phone / WhatsApp</div><div style="font-weight: 600">+357 96 552794</div></div>
+<div><div style="font-size: 13px; opacity: .8">Instagram</div><div style="font-weight: 600">@giorgioandreou</div></div>
+<div><div style="font-size: 13px; opacity: .8">Based in</div><div style="font-weight: 600">Cyprus · available internationally</div></div>
+</div>
+</div>
+</section>
+
+<footer style="background: #000; padding: 80px 0 36px">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 56px">
+<div style="display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center">
+<nav aria-label="Footer" style="display: flex; gap: 28px; flex-wrap: wrap"><a class="nl" href="#about">About</a><a class="nl" href="#services">Services</a><a class="nl" href="#calendar">Calendar</a><a class="nl" href="#gallery">Gallery</a><a class="nl" href="#contact">Contact</a></nav>
+<a class="btn b-blue" href="#calendar">Check availability</a>
+</div>
+<img src="/_blob/eee362fdd05604e3b57d1f2f43c10229" alt="Giorgio Andreou" style="width: 100%; height: auto; display: block">
+<div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #71717a; border-top: 1px solid rgba(255,255,255,.1); padding-top: 24px">
+<span>© 2026 Giorgio Andreou · DJ &amp; Event Organiser</span><span>Website by Avocadots</span>
+</div>
+</div>
+</footer>
+
+<sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+<div class="modal" onClick="{{closeModal}}">
+<div class="mbox" role="dialog" aria-modal="true" aria-label="Booking request" onClick="{{stop}}">
+<div style="padding: 28px 32px 0; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start">
+<div><div class="dsp" style="font-size: 34px; font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -.03em">Book Giorgio</div><div style="margin-top: 8px; color: #a1a1aa; font-size: 14px">{{modalSub}}</div></div>
+<button type="button" class="ib" onClick="{{closeModal}}" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
+</div>
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px; padding: 24px 32px 0">
+<sc-for list="{{progress}}" as="g" hint-placeholder-count="5"><div class="{{g.cls}}"><i></i><span class="hide-m">{{g.label}}</span></div></sc-for>
+</div>
+<div class="gm">
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 24px; min-height: 440px">
+<sc-if value="{{s0}}" hint-placeholder-val="{{ true }}"><div class="stp" style="display: flex; flex-direction: column; gap: 20px">
+<h3 class="dsp" style="margin: 0; font-size: 30px; text-transform: uppercase; letter-spacing: -.02em">What’s the occasion?</h3>
+<div class="gf"><sc-for list="{{occasions}}" as="o" hint-placeholder-count="5"><button type="button" class="{{o.cls}}" onClick="{{o.pick}}"><span class="dsp" style="font-size: 18px; font-weight: 700">{{o.t}}</span><span style="font-size: 13px; opacity: .75">{{o.s}}</span></button></sc-for></div>
+<span class="er">{{err.occ}}</span>
+</div></sc-if>
+<sc-if value="{{s1}}" hint-placeholder-val="{{ false }}"><div class="stp" style="display: flex; flex-direction: column; gap: 20px">
+<h3 class="dsp" style="margin: 0; font-size: 30px; text-transform: uppercase; letter-spacing: -.02em">When and where?</h3>
+<div class="gf">
+<label class="fld">Date *<input type="date" min="{{todayKey}}" value="{{f.date}}" onChange="{{h.date}}"><span style="font-size: 13px; color: {{dateNoteColor}}">{{dateNote}}</span><span class="er">{{err.date}}</span></label>
+<label class="fld">Start time<input type="time" value="{{f.time}}" onChange="{{h.time}}"></label>
+</div>
+<div class="fld">Set length<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{lenChips}}" as="c" hint-placeholder-count="5"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.v}}</button></sc-for></div></div>
+<div class="gf">
+<label class="fld">Country<select value="{{f.country}}" onChange="{{h.country}}"><option>Cyprus</option><option>Greece</option><option>United Kingdom</option><option>Italy</option><option>Germany</option><option>Bulgaria</option><option>Romania</option><option>Hungary</option><option>Other</option></select></label>
+<label class="fld">City *<input type="text" placeholder="e.g. Limassol" value="{{f.city}}" onChange="{{h.city}}"><span class="er">{{err.city}}</span></label>
+</div>
+<label class="fld">Venue<input type="text" placeholder="Venue name, villa or to be confirmed" value="{{f.venue}}" onChange="{{h.venue}}"></label>
+</div></sc-if>
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}"><div class="stp" style="display: flex; flex-direction: column; gap: 22px">
+<h3 class="dsp" style="margin: 0; font-size: 30px; text-transform: uppercase; letter-spacing: -.02em">The crowd and the sound</h3>
+<label class="fld">Expected guests <span style="color: #fff; font-size: 15px">≈ {{f.guests}} guests</span><input type="range" min="20" max="600" step="10" value="{{f.guests}}" onChange="{{h.guests}}"></label>
+<div class="fld">What would you like to book?<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{serviceChips}}" as="c" hint-placeholder-count="4"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.v}}</button></sc-for></div></div>
+<div class="fld">Setting<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{settingChips}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.v}}</button></sc-for></div></div>
+<div class="fld">Atmosphere (pick any)<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{vibeChips}}" as="c" hint-placeholder-count="4"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.v}}</button></sc-for></div></div>
+<sc-if value="{{isWedding}}" hint-placeholder-val="{{ true }}"><div class="fld">Moments to soundtrack<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{momentChips}}" as="c" hint-placeholder-count="5"><button type="button" class="{{c.cls}}" onClick="{{c.pick}}">{{c.v}}</button></sc-for></div></div></sc-if>
+</div></sc-if>
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}"><div class="stp" style="display: flex; flex-direction: column; gap: 20px">
+<h3 class="dsp" style="margin: 0; font-size: 30px; text-transform: uppercase; letter-spacing: -.02em">Your details</h3>
+<div class="gf">
+<label class="fld">Your name *<input type="text" autocomplete="name" value="{{f.name}}" onChange="{{h.name}}"><span class="er">{{err.name}}</span></label>
+<label class="fld">Email *<input type="email" autocomplete="email" value="{{f.email}}" onChange="{{h.email}}"><span class="er">{{err.email}}</span></label>
+</div>
+<label class="fld">Phone or WhatsApp<input type="tel" autocomplete="tel" value="{{f.phone}}" onChange="{{h.phone}}"></label>
+<label class="fld">Anything else?<textarea rows="4" placeholder="Must-play and do-not-play songs, timings, dress code, other entertainment" value="{{f.notes}}" onChange="{{h.notes}}"></textarea></label>
+<span style="font-size: 13px; color: #71717a">Your details are used only to reply to your request.</span>
+</div></sc-if>
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}"><div class="stp" style="display: flex; flex-direction: column; gap: 16px">
+<h3 class="dsp" style="margin: 0; font-size: 30px; text-transform: uppercase; letter-spacing: -.02em">Review your request</h3>
+<div style="display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,.1)"><sc-for list="{{summary}}" as="r" hint-placeholder-count="8"><div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 15px"><span style="color: #a1a1aa">{{r.k}}</span><span style="overflow-wrap: anywhere">{{r.v}}</span></div></sc-for></div>
+</div></sc-if>
+<div style="display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px">
+<button type="button" class="btn b-ghost" onClick="{{back}}">{{backLabel}}</button>
+<sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn b-blue" onClick="{{next}}">Continue<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button></sc-if>
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn b-coral" onClick="{{send}}">Send request</button></sc-if>
+</div>
+</div>
+<aside class="rail" style="background: #0c0c10; border-left: 1px solid rgba(255,255,255,.08); padding: 32px 28px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-size: 13px; font-weight: 600; color: #a1a1aa">Booking notes</span>
+<div style="background: #141419; border-radius: 16px; padding: 14px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 8px"><span>{{railDate}}</span><span style="color: #a1a1aa">{{tip}}</span></div>
+<span style="font-size: 13px; font-weight: 600; color: #a1a1aa; margin-top: 8px">Your request</span>
+<sc-for list="{{railRows}}" as="r" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 10px"><span style="color: #71717a">{{r.k}}</span><span style="text-align: right">{{r.v}}</span></div></sc-for>
+</aside>
+</div>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div class="stp" style="padding: 56px 32px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px">
+<img src="/_blob/6e761f6f7ac51410f725c5e943b434c0" alt="" style="width: 92px; height: auto; animation: pulse 2.4s ease-in-out infinite">
+<h3 class="dsp" style="margin: 0; font-size: 44px; text-transform: uppercase; line-height: 1; letter-spacing: -.03em">Thank you, {{firstName}}</h3>
+<p style="margin: 0; max-width: 480px; color: #d4d4d8; font-size: 17px">Your request for {{sentDate}} is with Giorgio. He’ll come back to you to confirm availability with a personalised proposal.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<a class="btn b-blue" href="{{waLink}}">Continue on WhatsApp</a>
+<button type="button" class="btn b-ghost" onClick="{{closeModal}}">Close</button>
+</div>
+<span style="font-size: 12px; color: #71717a">Prototype: on the live site this request is emailed to Giorgio.</span>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showGate":{"editor":"boolean","default":false,"section":"Experience"},"$preview":{"width":1440,"height":6560}}'>
+class Component extends DCLogic {
+  state = { vy: new Date().getFullYear(), vm: new Date().getMonth(), sel: null, modal: false, step: 0, sent: false, menu: false, playing: false, entered: false, err: {}, f: this.blank('') };
+  rootRef = (el) => { this.root = el; };
+  heroRef = (el) => { this.hero = el; };
+
+  blank(date) { return { occ: '', date: date, time: '20:00', len: '4 h', country: 'Cyprus', city: '', venue: '', guests: 120, service: '', setting: '', vibe: [], moments: [], name: '', email: '', phone: '', notes: '' }; }
+  pad(n) { return (n < 10 ? '0' : '') + n; }
+  key(d) { return d.getFullYear() + '-' + this.pad(d.getMonth() + 1) + '-' + this.pad(d.getDate()); }
+  today() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+  parse(k) { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  long(k) { if (!k) return ''; const d = this.parse(k); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + this.MS[d.getMonth()] + ' ' + d.getFullYear(); }
+  MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  events() {
+    if (this._ev) return this._ev;
+    const A = [[5,'live','Limassol','Haze Team Cy','Resident night','23:00'],[6,'private'],[12,'private'],[13,'private'],[19,'live','Nicosia','Live set','Club night','22:30'],[20,'private'],[26,'live','Athens','Live set','Guest set','23:30'],[27,'private']];
+    const B = [[3,'private'],[9,'live','Limassol','Haze Team Cy','Resident night','23:00'],[10,'private'],[16,'private'],[17,'live','Paphos','Live set','Sunset set','19:00'],[23,'live','Larnaca','Live set','Club night','23:00'],[24,'private'],[28,'private']];
+    const t = new Date(), map = {};
+    for (let i = -1; i < 5; i++) {
+      const m = new Date(t.getFullYear(), t.getMonth() + i, 1);
+      (m.getMonth() % 2 ? B : A).forEach((p) => {
+        const d = new Date(m.getFullYear(), m.getMonth(), p[0]), k = this.key(d);
+        map[k] = { k: k, d: d, priv: p[1] === 'private', city: p[2] || '', title: p[1] === 'private' ? 'Private event' : p[3], venue: p[4] || '', time: p[5] || '' };
+      });
+    }
+    this._ev = map; return map;
+  }
+  upcomingList() { const td = this.today(); return Object.values(this.events()).filter((e) => e.d >= td).sort((a, b) => a.d - b.d); }
+
+  componentDidMount() {
+    const r = this.root; if (!r || !window.IntersectionObserver) return;
+    try {
+      r.classList.add('rv-on');
+      const els = r.querySelectorAll('[data-rv]');
+      this.io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); this.io.unobserve(x.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      els.forEach((el) => this.io.observe(el));
+      this.rvT = setTimeout(() => els.forEach((el) => el.classList.add('in')), 9000);
+    } catch (e) {}
+  }
+  componentWillUnmount() { clearTimeout(this.rvT); if (this.io) this.io.disconnect(); clearInterval(this.timer); cancelAnimationFrame(this.raf); try { if (this.ac) this.ac.close(); } catch (e) {} }
+
+  heroMove = (e) => { const h = this.hero; if (!h) return; const r = h.getBoundingClientRect(); h.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * 36).toFixed(1)); h.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * 28).toFixed(1)); };
+  heroLeave = () => { const h = this.hero; if (!h) return; h.style.setProperty('--px', '0'); h.style.setProperty('--py', '0'); };
+
+  initAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = this.ac = new AC();
+    this.master = ac.createGain(); this.master.gain.value = 0;
+    this.an = ac.createAnalyser(); this.an.fftSize = 64; this.an.smoothingTimeConstant = 0.8;
+    this.master.connect(this.an); this.an.connect(ac.destination);
+    const n = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = n; this.st = 0; this.bin = new Uint8Array(32);
+  }
+  sched = () => { const ac = this.ac, spb = 60 / 122 / 4; while (this.nt < ac.currentTime + 0.12) { this.hit(this.st, this.nt, spb); this.nt += spb; this.st = (this.st + 1) % 64; } };
+  hit(s, t, spb) {
+    const b = s % 16, R = [[55,220,261.6,329.6],[43.65,174.6,220,261.6],[65.41,196,261.6,329.6],[49,196,246.9,293.7]][Math.floor(s / 16)];
+    if (b % 4 === 0) this.kick(t);
+    if (b % 4 === 2) { this.noiz(t, 'highpass', 7500, 0.2, 0.05); this.bass(R[0], t); }
+    if (b % 2 === 1) this.noiz(t, 'highpass', 9000, 0.06, 0.03);
+    if (b === 4 || b === 12) this.noiz(t, 'bandpass', 1400, 0.32, 0.16);
+    if (b === 0) this.padc(R.slice(1), t, spb * 16);
+  }
+  kick(t) { const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.4); }
+  noiz(t, type, fr, v, dur) { const ac = this.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = this.noise; f.type = type; f.frequency.value = fr; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f).connect(g).connect(this.master); s.start(t); s.stop(t + dur + 0.02); }
+  bass(fr, t) { const ac = this.ac, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = fr * 2; f.type = 'lowpass'; f.frequency.value = 380; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 0.22); }
+  padc(ch, t, dur) {
+    const ac = this.ac, f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1700, t + dur * 0.5); f.frequency.linearRampToValueAtTime(700, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.4); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    f.connect(g).connect(this.master);
+    ch.forEach((fr) => [-7, 7].forEach((dt) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 0.05); }));
+  }
+  loop = () => {
+    if (!this.on || !this.an) return;
+    this.an.getByteFrequencyData(this.bin);
+    const els = this.pls || [];
+    for (let i = 0; i < els.length; i++) { const v = this.bin[(i * 3 + 1) % 22] / 255; els[i].style.transform = 'scaleY(' + (0.5 + v * 0.8).toFixed(3) + ')'; }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+  setLive(on) {
+    const h = this.hero; if (!h) return;
+    const box = h.querySelector('.heq'); if (box) box.classList.toggle('live', on);
+    this.pls = Array.prototype.slice.call(h.querySelectorAll('.pl'));
+    if (!on) this.pls.forEach((el) => { el.style.transform = ''; });
+  }
+  toggleSound = () => {
+    try {
+      if (!this.ac) this.initAudio();
+      const ac = this.ac;
+      if (this.on) {
+        this.on = false; this.master.gain.setTargetAtTime(0, ac.currentTime, 0.12); clearInterval(this.timer); cancelAnimationFrame(this.raf);
+        setTimeout(() => { if (!this.on && this.ac) this.ac.suspend(); }, 500);
+        this.setLive(false); this.setState({ playing: false });
+      } else {
+        this.on = true; ac.resume(); this.master.gain.setTargetAtTime(0.5, ac.currentTime, 0.4);
+        this.nt = ac.currentTime + 0.06; clearInterval(this.timer); this.timer = setInterval(this.sched, 25);
+        this.setLive(true); this.loop(); this.setState({ playing: true });
+      }
+    } catch (e) { this.on = false; }
+  };
+
+  setF(k, v) { this.setState((s) => ({ f: Object.assign({}, s.f, { [k]: v }), err: Object.assign({}, s.err, { [k]: '' }) })); }
+  tog(k, v) { this.setState((s) => { const a = s.f[k].slice(); const i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); return { f: Object.assign({}, s.f, { [k]: a }) }; }); }
+  chips(list, k, multi) { const f = this.state.f; return list.map((v) => ({ v: v, cls: 'chip' + ((multi ? f[k].indexOf(v) > -1 : f[k] === v) ? ' on' : ''), pick: () => (multi ? this.tog(k, v) : this.setF(k, v)) })); }
+  openModal(k) { this.setState({ modal: true, step: 0, sent: false, err: {}, menu: false, f: this.blank(k || '') }); }
+  next = () => {
+    const s = this.state, f = s.f, e = {};
+    if (s.step === 0 && !f.occ) e.occ = 'Choose an occasion to continue.';
+    if (s.step === 1) { if (!f.date) e.date = 'Add the date of your event.'; if (!f.city.trim()) e.city = 'Add the city.'; }
+    if (s.step === 3) { if (!f.name.trim()) e.name = 'Add your name.'; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = 'Add a valid email address.'; }
+    if (Object.keys(e).length) { this.setState({ err: e }); return; }
+    this.setState({ step: Math.min(4, s.step + 1), err: {} });
+  };
+
+  renderVals() {
+    const S = this.state, f = S.f, ev = this.events(), td = this.today(), tk = this.key(td);
+    const OCC = [{ id: 'Wedding', s: 'Ceremony, reception and after-party' }, { id: 'Destination wedding', s: 'Cyprus, Greece and beyond' }, { id: 'Private party', s: 'Birthdays, anniversaries, private celebrations' }, { id: 'Corporate & brand event', s: 'Functions, receptions, company celebrations' }, { id: 'Something else', s: 'Tell Giorgio what you have in mind' }];
+    const TIPS = { 'Wedding': 'Weddings: add your must-play and do-not-play songs in the notes.', 'Destination wedding': 'Destination weddings: add the country and venue so the proposal can include travel.', 'Private party': 'Tell Giorgio the mood: a sophisticated atmosphere or a high-energy party.', 'Corporate & brand event': 'Note the format: networking reception, dinner or full celebration.', 'Something else': 'Describe the event in the notes and Giorgio will advise.' };
+
+    const pillsRaw = [[0,95,20,48],[31.5,67,20,110],[62.5,29,20,49],[62.5,160,20,49],[69.5,88,6,62,1],[94,0,20,49],[94,95,20,48],[94,189,20,49],[101,60,6,24,1],[101,154,6,24,1],[125,95,20,48],[125,160,20,49],[132,31,6,53,1],[157,93,20,84],[164,69,6,15,1],[189,95,20,48]];
+    const SC = 3.4;
+    const pills = pillsRaw.map((p, i) => ({ l: Math.round(p[0] * SC), t: Math.round(p[1] * SC), w: Math.round(p[2] * SC), h: Math.round(p[3] * SC), cls: 'pi d' + (i % 5) + (p[4] ? ' thin' : ''), layer: i % 3 }));
+
+    const first = new Date(S.vy, S.vm, 1), lead = (first.getDay() + 6) % 7, dim = new Date(S.vy, S.vm + 1, 0).getDate();
+    const days = [];
+    for (let i = 0; i < lead; i++) days.push({ blank: true, real: false, id: 'b' + i });
+    for (let d = 1; d <= dim; d++) {
+      const dt = new Date(S.vy, S.vm, d), k = this.key(dt), e = ev[k], past = dt < td;
+      let cls = 'day ' + (e ? (e.priv ? 'private' : 'booked') : 'open');
+      if (past) cls += ' past'; if (k === tk) cls += ' today'; if (S.sel === k) cls += ' sel';
+      days.push({ blank: false, real: true, id: k, num: d, cls: cls, ct: e ? (e.priv ? 'Private' : e.city) : '', aria: this.long(k) + (e ? (e.priv ? ', private booking' : ', booked: ' + e.title + ' in ' + e.city) : (past ? ', past' : ', open, request this date')), pick: () => { if (past) return; if (e) this.setState({ sel: k }); else this.openModal(k); } });
+    }
+
+    const up = this.upcomingList();
+    const pe = (S.sel && ev[S.sel]) || up[0];
+    const block = (big, priv) => 'width: ' + (big ? 112 : 56) + 'px; height: ' + (big ? 124 : 56) + 'px; border-radius: ' + (big ? 22 : 14) + 'px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ' + (big ? 2 : 0) + 'px; color: #fff; ' + (priv ? 'background: repeating-linear-gradient(135deg,rgba(0,46,254,.6) 0 2px,transparent 2px 8px),#06061a; box-shadow: inset 0 0 0 1px rgba(0,46,254,.8)' : 'background: #002EFE');
+    const panel = pe ? { label: S.sel ? (pe.priv ? 'Private booking · ' : 'Booked · ') + this.long(pe.k) : 'Next up', showNext: !!S.sel, dow: ['SUN','MON','TUE','WED','THU','FRI','SAT'][pe.d.getDay()], dnum: pe.d.getDate(), mon: this.MS[pe.d.getMonth()].toUpperCase() + ' ' + pe.d.getFullYear(), title: pe.title, meta: pe.priv ? 'Details are kept private' : pe.venue + ' · ' + pe.city + ' · ' + (pe.city === 'Athens' ? 'Greece' : 'Cyprus'), time: pe.time ? 'From ' + pe.time : '', blockStyle: block(true, pe.priv) } : { label: 'Next up', showNext: false, dow: '', dnum: '', mon: '', title: 'No dates yet', meta: '', time: '', blockStyle: block(true, false) };
+    const upcoming = up.slice(0, 5).map((e) => ({ id: e.k, dnum: e.d.getDate(), mon: this.MS[e.d.getMonth()].toUpperCase(), title: e.title, meta: e.priv ? this.long(e.k) : e.venue + ' · ' + e.city, badge: e.priv ? 'Private' : 'Live', badgeCls: 'bdg ' + (e.priv ? 'priv' : 'live'), blockStyle: block(false, e.priv), pick: () => this.setState({ vy: e.d.getFullYear(), vm: e.d.getMonth(), sel: e.k }) }));
+
+    const h = {}; ['date','time','country','city','venue','name','email','phone','notes'].forEach((k) => { h[k] = (e) => this.setF(k, e.target.value); }); h.guests = (e) => this.setF('guests', +e.target.value);
+    const dEv = f.date ? ev[f.date] : null;
+    const isW = f.occ === 'Wedding' || f.occ === 'Destination wedding';
+    const summary = [['Occasion', f.occ], ['Date', this.long(f.date) + (f.time ? ' · ' + f.time : '')], ['Set length', f.len], ['Where', [f.venue, f.city, f.country].filter(Boolean).join(', ')], ['Guests', '≈ ' + f.guests], ['Booking', f.service], ['Setting', f.setting], ['Atmosphere', f.vibe.join(', ')], ['Moments', isW ? f.moments.join(', ') : ''], ['Name', f.name], ['Email', f.email], ['Phone', f.phone], ['Notes', f.notes]].filter((r) => r[1] && String(r[1]).trim()).map((r) => ({ k: r[0], v: r[1] }));
+    const wa = 'https://wa.me/35796552794?text=' + encodeURIComponent('Hi Giorgio, I’ve just sent a booking request: ' + [f.occ, this.long(f.date), f.city].filter(Boolean).join(', ') + '. ' + (f.name ? '— ' + f.name : ''));
+    const STEPS = ['Occasion', 'Date & place', 'Crowd & sound', 'Your details', 'Review & send'];
+    const go = (st) => () => this.setState({ step: st });
+
+    return {
+      rootRef: this.rootRef, heroRef: this.heroRef, heroMove: this.heroMove, heroLeave: this.heroLeave,
+      gate: (this.props.showGate ?? false) && !S.entered,
+      enterSound: () => { this.setState({ entered: true }); if (!this.on) this.toggleSound(); },
+      enterQuiet: () => this.setState({ entered: true }),
+      toggleSound: this.toggleSound, eqCls: 'eqi' + (S.playing ? ' on' : ''), soundCta: S.playing ? 'Sound off' : 'Tap for sound', soundLabel: S.playing ? 'Turn sound off' : 'Turn sound on',
+      menuOpen: S.menu, toggleMenu: () => this.setState({ menu: !S.menu }),
+      pills1: pills.filter((p) => p.layer === 0), pills2: pills.filter((p) => p.layer === 1), pills3: pills.filter((p) => p.layer === 2), pillsAll: pills,
+      cities: ['Larnaca','Limassol','Nicosia','Paphos','Athens','Thessaloniki','Bulgaria','Romania','England','Germany','Italy','Hungary','Larnaca','Limassol','Nicosia','Paphos','Athens','Thessaloniki','Bulgaria','Romania','England','Germany','Italy','Hungary'],
+      services: [
+        { title: 'Weddings & Destination Weddings', lead: 'Your wedding deserves a soundtrack as unique as your story.', items: ['Personalised music planning and consultation', 'Music tailored to your taste, guests and atmosphere', 'Based in Cyprus, available for destination weddings'], delay: 0 },
+        { title: 'Private Parties', lead: 'Every celebration deserves great music and the right atmosphere.', items: ['Birthdays, anniversaries and exclusive private parties', 'A sophisticated atmosphere or a high-energy party', 'Music selection tailored to your event'], delay: 0.1 },
+        { title: 'Corporate & Special Events', lead: 'Professional entertainment with the right balance of style, atmosphere and energy.', items: ['Corporate functions, brand events and company celebrations', 'From refined background music to energetic celebrations', 'Delivered with professionalism and attention to detail'], delay: 0.2 }
+      ],
+      monthName: this.MN[S.vm], yearName: S.vy, days: days,
+      prevMonth: () => this.setState({ vm: S.vm === 0 ? 11 : S.vm - 1, vy: S.vm === 0 ? S.vy - 1 : S.vy, sel: null }),
+      nextMonth: () => this.setState({ vm: S.vm === 11 ? 0 : S.vm + 1, vy: S.vm === 11 ? S.vy + 1 : S.vy, sel: null }),
+      panel: panel, upcoming: upcoming, clearSel: () => this.setState({ sel: null }), openBlank: () => this.openModal(''),
+
+      modal: S.modal, sent: S.sent, notSent: !S.sent, closeModal: () => this.setState({ modal: false }), stop: (e) => e.stopPropagation(),
+      modalSub: [f.occ, this.long(f.date)].filter(Boolean).join(' · ') || 'New booking request',
+      progress: STEPS.map((l, i) => ({ label: l, cls: 'pg' + (i <= S.step ? ' on' : '') })),
+      s0: S.step === 0, s1: S.step === 1, s2: S.step === 2, s3: S.step === 3, s4: S.step === 4, notLast: S.step < 4,
+      occasions: OCC.map((o) => ({ t: o.id, s: o.s, cls: 'tile' + (f.occ === o.id ? ' on' : ''), pick: () => { this.setF('occ', o.id); this.setState({ step: 1, err: {} }); } })),
+      err: { occ: S.err.occ || '', date: S.err.date || '', city: S.err.city || '', name: S.err.name || '', email: S.err.email || '' },
+      f: f, h: h, todayKey: tk,
+      dateNote: !f.date ? '' : (dEv ? 'This date shows as booked. Send the request anyway and Giorgio will let you know.' : '✓ Open on the calendar'),
+      dateNoteColor: dEv ? '#ff8a7a' : '#8ea2ff',
+      lenChips: this.chips(['2 h', '3 h', '4 h', '5 h', '6 h+'], 'len', false),
+      serviceChips: this.chips(['DJ only', 'DJ + sound', 'DJ + sound & lighting', 'Not sure yet'], 'service', false),
+      settingChips: this.chips(['Indoor', 'Outdoor', 'Both'], 'setting', false),
+      vibeChips: this.chips(['Elegant & sophisticated', 'Uplifting', 'High-energy dancefloor', 'Background for a reception'], 'vibe', true),
+      momentChips: this.chips(['Ceremony', 'Grand entrance', 'First dance', 'Cake cutting', 'After-party'], 'moments', true),
+      isWedding: isW,
+      summary: summary, railRows: summary.slice(0, 6),
+      railDate: f.date ? (dEv ? this.long(f.date) + ' shows as booked.' : this.long(f.date) + ' is open on the calendar.') : 'Pick any date; open dates are confirmed fastest.',
+      tip: TIPS[f.occ] || 'Choose the occasion and the request adapts to it.',
+      back: S.step === 0 ? () => this.setState({ modal: false }) : go(S.step - 1), backLabel: S.step === 0 ? 'Cancel' : 'Back',
+      next: this.next, send: () => this.setState({ sent: true }),
+      firstName: (f.name || '').trim().split(' ')[0] || 'you', sentDate: this.long(f.date) || 'your event', waLink: wa
+    };
+  }
+}
+</script>
+</body>
+</html>
