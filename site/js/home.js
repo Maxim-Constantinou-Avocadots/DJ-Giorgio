@@ -153,6 +153,10 @@ $$("[data-eq]").forEach((box) => {
   if (!box.hasAttribute("data-interactive")) return;
 
   const host = box.closest("section");
+  // Scale the graphic to the hero so it fits short screens.
+  const fit = () => box.style.setProperty("--hs", Math.min(1, (host.offsetHeight * 0.94) / 810).toFixed(3));
+  fit();
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(host); else window.addEventListener("resize", fit);
   host.addEventListener("pointermove", (e) => {
     const r = host.getBoundingClientRect();
     host.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 36).toFixed(1));
