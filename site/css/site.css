@@ -210,6 +210,29 @@
   .js-rv [data-rv] { opacity: 1; transform: none; }
 }
 
+/* Intro loader: shown once per visit (sessionStorage), skipped for reduced motion */
+#loader { display: none; position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.is-loading #loader, #loader.out { display: block; }
+.is-loading body { overflow: hidden; }
+.is-loading .ln > span, .is-loading .fi { animation-play-state: paused; }
+.ld-blue, .ld-in { position: absolute; inset: 0; transition: transform 1s var(--ease-out-expo); }
+.ld-blue { background: var(--color-primary); transition-delay: .14s; }
+.ld-in { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; }
+#loader.out .ld-in, #loader.out .ld-blue { transform: translateY(-100%); }
+.ld-mark { overflow: visible; transition: transform .8s var(--ease-out-expo), opacity .5s; }
+#loader.out .ld-mark { transform: translateY(-60px) scale(.9); opacity: 0; }
+.ld-d { animation: ld-drop .8s var(--ease-out-expo) both; animation-delay: calc(var(--i) * 45ms); }
+.ld-p { transform-box: fill-box; transform-origin: 50% 50%; animation: ld-eq .9s ease-in-out infinite alternate; animation-delay: calc(800ms + var(--i) * 65ms); }
+.ld-line { width: 180px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .14); overflow: hidden; }
+.ld-line i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+.ld-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 40px 32px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.ld-brand { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--color-muted-foreground); }
+.ld-brand img { height: 14px; width: auto; align-self: flex-start; }
+.ld-num { font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 10vw, 150px); line-height: .78; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+@keyframes ld-drop { from { opacity: 0; transform: translateY(-46px); } to { opacity: 1; transform: none; } }
+@keyframes ld-eq { from { transform: scaleY(1); } to { transform: scaleY(.42); } }
+@media (max-width: 600px) { .ld-foot { padding: 0 20px 24px; } .ld-brand span { display: none; } }
+
 /* Static-site extras */
 .mqi { display: inline-flex; align-items: center; gap: 40px; padding-right: 40px; }
 .mqi::after { content: ''; display: block; width: 14px; height: 38px; border-radius: 9px; background: #fff; }

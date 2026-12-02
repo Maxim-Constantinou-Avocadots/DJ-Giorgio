@@ -15,11 +15,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
-<script>document.documentElement.classList.add("js-rv");</script>
+<script>(function (d) { d.classList.add("js-rv"); var seen = 0; try { seen = sessionStorage.getItem("ga-intro"); } catch (e) {} if (!seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("is-loading"); setTimeout(function () { d.classList.remove("is-loading"); }, 7000); } })(document.documentElement);</script>
 <script type="module" src="/js/home.js"></script>
 </head>
 <body>
 <a href="#main" class="sr-only skip">Skip to content</a>
+<div id="loader" aria-hidden="true">
+  <div class="ld-blue"></div>
+  <div class="ld-in">
+    <svg class="ld-mark" viewBox="0 0 209 238" width="150" height="171"><g class="ld-d" style="--i:0"><rect class="ld-p" x="0" y="95" width="20" height="48" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:1"><rect class="ld-p" x="31.5" y="67" width="20" height="110" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:2"><rect class="ld-p" x="62.5" y="29" width="20" height="49" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:3"><rect class="ld-p" x="62.5" y="160" width="20" height="49" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:4"><rect class="ld-p" x="69.5" y="88" width="6" height="62" rx="3" fill="#EF6352"/></g><g class="ld-d" style="--i:5"><rect class="ld-p" x="94" y="0" width="20" height="49" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:6"><rect class="ld-p" x="94" y="95" width="20" height="48" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:7"><rect class="ld-p" x="94" y="189" width="20" height="49" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:8"><rect class="ld-p" x="101" y="60" width="6" height="24" rx="3" fill="#EF6352"/></g><g class="ld-d" style="--i:9"><rect class="ld-p" x="101" y="154" width="6" height="24" rx="3" fill="#EF6352"/></g><g class="ld-d" style="--i:10"><rect class="ld-p" x="125" y="95" width="20" height="48" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:11"><rect class="ld-p" x="125" y="160" width="20" height="49" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:12"><rect class="ld-p" x="132" y="31" width="6" height="53" rx="3" fill="#EF6352"/></g><g class="ld-d" style="--i:13"><rect class="ld-p" x="157" y="93" width="20" height="84" rx="10" fill="#002EFE"/></g><g class="ld-d" style="--i:14"><rect class="ld-p" x="164" y="69" width="6" height="15" rx="3" fill="#EF6352"/></g><g class="ld-d" style="--i:15"><rect class="ld-p" x="189" y="95" width="20" height="48" rx="10" fill="#002EFE"/></g></svg>
+    <div class="ld-line"><i data-ld-line></i></div>
+    <div class="ld-foot">
+      <div class="ld-brand"><img src="https://static.wixstatic.com/shapes/2ea7da_fd03b2e281344b3895e1d958ca8c9695.svg" alt="" width="184" height="15"><span>Wedding, party and event DJ · Cyprus</span></div>
+      <span class="ld-num" data-ld-num>000</span>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var d = document.documentElement, el = document.getElementById("loader");
+  if (!d.classList.contains("is-loading")) { el.remove(); return; }
+  var num = el.querySelector("[data-ld-num]"), line = el.querySelector("[data-ld-line]");
+  var t0 = performance.now(), MIN = 1800, MAX = 5000, loaded = document.readyState === "complete", shown = 0;
+  addEventListener("load", function () { loaded = true; });
+  function frame(t) {
+    var e = t - t0, goal = Math.min(e / MIN, 1);
+    if (!loaded && e < MAX) goal = Math.min(goal, 0.92);
+    shown += (goal - shown) * 0.12;
+    if (goal >= 1 && shown > 0.995) shown = 1;
+    num.textContent = String(Math.round(shown * 100)).padStart(3, "0");
+    line.style.transform = "scaleX(" + shown + ")";
+    if (shown < 1) requestAnimationFrame(frame); else finish();
+  }
+  function finish() {
+    try { sessionStorage.setItem("ga-intro", "1"); } catch (e) {}
+    setTimeout(function () {
+      el.classList.add("out");
+      d.classList.remove("is-loading");
+      setTimeout(function () { el.remove(); }, 1400);
+    }, 200);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 
 <header style="position: sticky; top: 0; z-index: 50; background: rgb(0 0 0 / .6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgb(255 255 255 / .08)">
   <div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px">
