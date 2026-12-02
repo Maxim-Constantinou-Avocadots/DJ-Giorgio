@@ -1,0 +1,555 @@
+// Home page behaviour. Data comes from Wix through the modules in /js/wix/ (installed next to the
+// pages): the calendar reads the "Calendar" CMS collection, the booking request is the
+// "Booking request" Wix Form rendered from its live schema. Nothing here names a form field.
+
+const CALENDAR = "Calendar";
+const BOOKING_FORM_ID = "688add83-4008-4adb-bf4a-afd3c3d16a0c";
+const WHATSAPP = "https://wa.me/35796552794";
+// To use the client's licensed track: upload it next to the pages (e.g. /audio/track.mp3) and set it here.
+const TRACK_URL = null;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+
+/* ─── Sound: one engine, started only by a click ─────────────────────────────────────────── */
+const sound = (() => {
+  let ac, master, analyser, audioEl, noise, timer, nextTime = 0, stepIndex = 0, playing = false;
+  const listeners = new Set();
+  const bins = new Uint8Array(32);
+  const emit = () => listeners.forEach((fn) => fn(playing));
+  const CHORDS = [[55, 220, 261.6, 329.6], [43.65, 174.6, 220, 261.6], [65.41, 196, 261.6, 329.6], [49, 196, 246.9, 293.7]];
+
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    master = ac.createGain();
+    master.gain.value = 0;
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 64;
+    analyser.smoothingTimeConstant = 0.8;
+    master.connect(analyser);
+    analyser.connect(ac.destination);
+    if (TRACK_URL) {
+      audioEl = new Audio(TRACK_URL);
+      audioEl.loop = true;
+      ac.createMediaElementSource(audioEl).connect(master);
+      return;
+    }
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function schedule() {
+    const spb = 60 / 122 / 4;
+    while (nextTime < ac.currentTime + 0.12) {
+      hit(stepIndex, nextTime, spb);
+      nextTime += spb;
+      stepIndex = (stepIndex + 1) % 64;
+    }
+  }
+  function hit(s, t, spb) {
+    const b = s % 16, chord = CHORDS[Math.floor(s / 16)];
+    if (b % 4 === 0) kick(t);
+    if (b % 4 === 2) { noiseHit(t, "highpass", 7500, 0.2, 0.05); bass(chord[0], t); }
+    if (b % 2 === 1) noiseHit(t, "highpass", 9000, 0.06, 0.03);
+    if (b === 4 || b === 12) noiseHit(t, "bandpass", 1400, 0.32, 0.16);
+    if (b === 0) pad(chord.slice(1), t, spb * 16);
+  }
+  function kick(t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    g.gain.setValueAtTime(0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + 0.4);
+  }
+  function noiseHit(t, type, freq, vol, dur) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f).connect(g).connect(master);
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  function bass(freq, t) {
+    const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = "sawtooth"; o.frequency.value = freq * 2;
+    f.type = "lowpass"; f.frequency.value = 380;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(f).connect(g).connect(master);
+    o.start(t); o.stop(t + 0.22);
+  }
+  function pad(chord, t, dur) {
+    const f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(600, t);
+    f.frequency.linearRampToValueAtTime(1700, t + dur * 0.5);
+    f.frequency.linearRampToValueAtTime(700, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.045, t + 0.4);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    f.connect(g).connect(master);
+    for (const freq of chord) for (const detune of [-7, 7]) {
+      const o = ac.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = detune;
+      o.connect(f); o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+  return {
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    get playing() { return playing; },
+    levels() { if (!playing || !analyser) return null; analyser.getByteFrequencyData(bins); return bins; },
+    async toggle() {
+      try {
+        if (!ac) init();
+        if (!ac) return;
+        if (playing) {
+          playing = false;
+          master.gain.setTargetAtTime(0, ac.currentTime, 0.12);
+          clearInterval(timer);
+          setTimeout(() => { if (!playing) { audioEl?.pause(); ac.suspend(); } }, 500);
+        } else {
+          playing = true;
+          await ac.resume();
+          master.gain.setTargetAtTime(0.5, ac.currentTime, 0.4);
+          if (audioEl) await audioEl.play();
+          else { nextTime = ac.currentTime + 0.06; clearInterval(timer); timer = setInterval(schedule, 25); }
+        }
+      } catch { playing = false; }
+      emit();
+    },
+  };
+})();
+
+$$("[data-sound]").forEach((btn) => btn.addEventListener("click", () => sound.toggle()));
+sound.subscribe((on) => {
+  $$("[data-sound]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(on));
+    if (!btn.hasAttribute("data-label")) btn.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
+    $(".eqi", btn)?.classList.toggle("on", on);
+    const t = $("[data-sound-text]", btn);
+    if (t) t.textContent = on ? "Sound off" : "Tap for sound";
+  });
+});
+
+/* ─── The logomark, exploded: hero and contact band ──────────────────────────────────────── */
+const MARK = [
+  [0, 95, 20, 48, 0], [31.5, 67, 20, 110, 0], [62.5, 29, 20, 49, 0], [62.5, 160, 20, 49, 0],
+  [69.5, 88, 6, 62, 1], [94, 0, 20, 49, 0], [94, 95, 20, 48, 0], [94, 189, 20, 49, 0],
+  [101, 60, 6, 24, 1], [101, 154, 6, 24, 1], [125, 95, 20, 48, 0], [125, 160, 20, 49, 0],
+  [132, 31, 6, 53, 1], [157, 93, 20, 84, 0], [164, 69, 6, 15, 1], [189, 95, 20, 48, 0],
+];
+const SCALE = 3.4;
+$$("[data-eq]").forEach((box) => {
+  const layers = [0, 1, 2].map((n) => `<div class="lay l${n + 1}">` + MARK.map(([x, y, w, h, thin], i) => i % 3 !== n ? "" :
+    `<div class="pw" style="left:${x * SCALE}px;top:${y * SCALE}px;width:${w * SCALE}px;height:${h * SCALE}px"><div class="pl" data-i="${i}"><div class="pi d${i % 5}${thin ? " thin" : ""}"></div></div></div>`).join("") + "</div>");
+  box.innerHTML = layers.join("");
+  if (!box.hasAttribute("data-interactive")) return;
+
+  const host = box.closest("section");
+  host.addEventListener("pointermove", (e) => {
+    const r = host.getBoundingClientRect();
+    host.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 36).toFixed(1));
+    host.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 28).toFixed(1));
+  });
+  host.addEventListener("pointerleave", () => { host.style.setProperty("--px", "0"); host.style.setProperty("--py", "0"); });
+
+  const bars = $$(".pl", box);
+  let raf = 0;
+  const loop = () => {
+    const lv = sound.levels();
+    if (!lv) return;
+    bars.forEach((b) => { const i = +b.dataset.i; b.style.transform = `scaleY(${(0.5 + (lv[(i * 3 + 1) % 22] / 255) * 0.8).toFixed(3)})`; });
+    raf = requestAnimationFrame(loop);
+  };
+  sound.subscribe((on) => {
+    box.classList.toggle("live", on);
+    cancelAnimationFrame(raf);
+    if (on) loop(); else bars.forEach((b) => (b.style.transform = ""));
+  });
+});
+
+/* ─── Marquee: duplicate once for a seamless loop ────────────────────────────────────────── */
+const mq = $("#marquee");
+if (mq) Array.from(mq.children).forEach((el) => { const c = el.cloneNode(true); c.setAttribute("aria-hidden", "true"); mq.appendChild(c); });
+
+/* ─── Mobile menu ────────────────────────────────────────────────────────────────────────── */
+const menuBtn = $("#menu-btn"), menu = $("#menu");
+const setMenu = (open) => { menuBtn?.setAttribute("aria-expanded", String(open)); if (menu) menu.hidden = !open; };
+menuBtn?.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
+$$("a", menu || document.createElement("div")).forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+/* ─── Reveal on scroll (everything shows after a few seconds regardless) ─────────────────── */
+const reveal = $$("[data-rv]");
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => entries.forEach((x) => {
+    if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); }
+  }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  reveal.forEach((el) => io.observe(el));
+} else reveal.forEach((el) => el.classList.add("in"));
+setTimeout(() => reveal.forEach((el) => el.classList.add("in")), 9000);
+
+/* ─── Calendar ───────────────────────────────────────────────────────────────────────────── */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MS = MONTHS.map((m) => m.slice(0, 3));
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const pad2 = (n) => String(n).padStart(2, "0");
+const keyOf = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+const parts = (key) => key.split("-").map(Number);
+const dayOfWeek = (key) => { const [y, m, d] = parts(key); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+const longDate = (key) => { const [y, m, d] = parts(key); return `${DOW[dayOfWeek(key)]} ${d} ${MS[m - 1]} ${y}`; };
+
+const now = new Date();
+const todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+const cal = { y: now.getFullYear(), m: now.getMonth(), events: {}, loaded: {}, sel: null, loading: false, error: "" };
+let wixItems = null;
+
+function toEvent(item) {
+  const date = typeof item.date === "string" ? item.date.slice(0, 10) : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  return {
+    key: date,
+    title: String(item.title || "") || (item.private ? "Private event" : "Live set"),
+    priv: !!item.private,
+    venue: String(item.venue || ""), city: String(item.city || ""), country: String(item.country || ""),
+    time: String(item.startTime || ""),
+  };
+}
+const metaOf = (e) => (e.priv ? "Details are kept private" : [e.venue, e.city, e.country].filter(Boolean).join(" · "));
+
+function renderCalendar() {
+  $("#cal-month").innerHTML = `${MONTHS[cal.m]} <span style="color:#52525b">${cal.y}</span>`;
+  $("#cal-prev").disabled = cal.y === now.getFullYear() && cal.m === now.getMonth();
+  const first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(cal.y, cal.m + 1, 0).getDate();
+  let html = "";
+  for (let i = 0; i < lead; i++) html += "<span></span>";
+  for (let d = 1; d <= dim; d++) {
+    const key = keyOf(cal.y, cal.m, d), e = cal.events[key], past = key < todayKey;
+    const cls = `day ${e ? (e.priv ? "private" : "booked") : "open"}${past ? " past" : ""}${key === todayKey ? " today" : ""}${cal.sel === key ? " sel" : ""}`;
+    const label = `${longDate(key)}${e ? (e.priv ? ", private booking" : `, booked: ${e.title}${e.city ? ` in ${e.city}` : ""}`) : past ? "" : ", open, request this date"}`;
+    html += `<button type="button" class="${cls}" data-day="${key}"${past ? " disabled" : ""} aria-label="${esc(label)}"><span class="n" style="font-size:20px;font-weight:700;line-height:1">${d}</span><span class="ct">${esc(e ? (e.priv ? "Private" : e.city) : "")}</span>${!e && !past ? '<span class="rq" aria-hidden="true">+</span>' : ""}</button>`;
+  }
+  const grid = $("#cal-grid");
+  grid.innerHTML = html;
+  grid.style.opacity = cal.loading ? "0.55" : "1";
+  grid.setAttribute("aria-busy", String(cal.loading));
+  const err = $("#cal-error");
+  err.hidden = !cal.error;
+  err.textContent = cal.error;
+
+  const upcoming = Object.values(cal.events).filter((e) => e.key >= todayKey).sort((a, b) => a.key.localeCompare(b.key));
+  const p = (cal.sel && cal.events[cal.sel]) || upcoming[0];
+  const panel = $("#cal-panel");
+  if (p) {
+    const [y, m, d] = parts(p.key);
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:13px">
+        <span style="color:#d4d4d8;font-weight:600">${cal.sel ? `${p.priv ? "Private booking" : "Booked"} · ${esc(longDate(p.key))}` : "Next up"}</span>
+        ${cal.sel ? '<button type="button" data-clear style="background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-size:13px;min-height:32px">Show next date</button>' : ""}
+      </div>
+      <div style="display:flex;gap:20px;align-items:center">
+        <div class="dblock${p.priv ? " hatch" : ""}" style="width:112px;height:124px;border-radius:22px;gap:2px">
+          <span style="font-size:12px;font-weight:600">${DOW[dayOfWeek(p.key)].toUpperCase()}</span>
+          <span class="dsp" style="font-size:52px;font-weight:800;line-height:.95">${d}</span>
+          <span style="font-size:12px;font-weight:600">${MS[m - 1].toUpperCase()} ${y}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+          <span class="dsp" style="font-size:28px;font-weight:700;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere">${esc(p.title)}</span>
+          ${metaOf(p) ? `<span style="color:#d4d4d8;font-size:15px">${esc(metaOf(p))}</span>` : ""}
+          ${p.time && !p.priv ? `<span style="color:var(--color-muted-foreground);font-size:14px">From ${esc(p.time)}</span>` : ""}
+        </div>
+      </div>`;
+  } else {
+    panel.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="color:#d4d4d8;font-weight:600;font-size:13px">Next up</span>
+        <span class="dsp" style="font-size:28px;font-weight:700;line-height:1.05;text-transform:uppercase">The calendar is open</span>
+        <span style="color:var(--color-muted-foreground);font-size:15px">${wixItems ? "No dates are booked yet. Pick any day to request it." : "Loading the calendar…"}</span>
+      </div>`;
+  }
+  $("#cal-upcoming").innerHTML = upcoming.length
+    ? '<div style="font-size:13px;color:var(--color-muted-foreground);font-weight:600;margin:8px 0 0 4px">Upcoming</div>' +
+      upcoming.slice(0, 5).map((e) => {
+        const [, m, d] = parts(e.key);
+        return `<button type="button" class="row" data-jump="${e.key}">
+          <span class="dblock${e.priv ? " hatch" : ""}" style="width:56px;height:56px;border-radius:14px"><span class="dsp" style="font-size:22px;font-weight:800;line-height:1">${d}</span><span style="font-size:10px;font-weight:600">${MS[m - 1].toUpperCase()}</span></span>
+          <span style="flex:1;display:flex;flex-direction:column;min-width:0"><span style="font-weight:600">${esc(e.title)}</span><span style="font-size:13px;color:var(--color-muted-foreground)">${esc(e.priv ? longDate(e.key) : [e.venue, e.city].filter(Boolean).join(" · ") || longDate(e.key))}</span></span>
+          <span class="bdg ${e.priv ? "priv" : "live"}">${e.priv ? "Private" : "Live"}</span>
+        </button>`;
+      }).join("")
+    : "";
+}
+
+async function loadMonth() {
+  const id = `${cal.y}-${pad2(cal.m + 1)}`;
+  if (cal.loaded[id] || !wixItems) return;
+  cal.loading = true; cal.error = ""; renderCalendar();
+  try {
+    const page = await wixItems.queryItems(CALENDAR, {
+      filters: [{ field: "date", op: "between", value: [new Date(Date.UTC(cal.y, cal.m, 1)), new Date(Date.UTC(cal.y, cal.m + 1, 1))] }],
+      sort: [{ field: "date", direction: "asc" }],
+      limit: 100,
+    });
+    page.items.forEach((it) => { const e = toEvent(it); if (e) cal.events[e.key] = e; });
+    cal.loaded[id] = true;
+  } catch {
+    cal.error = "The calendar could not load this month. Any date can still be requested.";
+  }
+  cal.loading = false;
+  renderCalendar();
+}
+
+$("#cal-prev").addEventListener("click", () => { const d = new Date(cal.y, cal.m - 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCalendar(); loadMonth(); });
+$("#cal-next").addEventListener("click", () => { const d = new Date(cal.y, cal.m + 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCalendar(); loadMonth(); });
+$("#cal-grid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-day]");
+  if (!b || b.disabled) return;
+  const key = b.dataset.day;
+  if (cal.events[key]) { cal.sel = key; renderCalendar(); } else openBooking(key);
+});
+$("#cal-panel").addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) { cal.sel = null; renderCalendar(); } });
+$("#cal-upcoming").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-jump]");
+  if (!b) return;
+  const [y, m] = parts(b.dataset.jump);
+  cal.y = y; cal.m = m - 1; cal.sel = b.dataset.jump;
+  renderCalendar(); loadMonth();
+});
+
+renderCalendar();
+import("/js/wix/items.js")
+  .then(async (mod) => {
+    wixItems = mod;
+    const page = await mod.queryItems(CALENDAR, {
+      filters: [{ field: "date", op: "ge", value: new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1)) }],
+      sort: [{ field: "date", direction: "asc" }],
+      limit: 100,
+    });
+    page.items.forEach((it) => { const e = toEvent(it); if (e) cal.events[e.key] = e; });
+    const months = page.hasNext ? 1 : 24;
+    for (let i = 0; i < months; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); cal.loaded[`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`] = true; }
+    renderCalendar();
+  })
+  .catch(() => { wixItems = wixItems || {}; cal.error = "The calendar could not load. Any date can still be requested."; renderCalendar(); });
+
+/* ─── Booking request: the Wix Form, rendered from its schema ─────────────────────────────── */
+const modal = $("#booking"), body = $("#bk-body"), sub = $("#bk-sub");
+let forms = null, store = null, unsub = null, pendingDate = null, renderedKey = "";
+
+const TIPS = [
+  [/destination/i, "Destination weddings: add the country and venue so the proposal can include travel."],
+  [/wedding/i, "Weddings: add your must-play and do-not-play songs in the last step."],
+  [/private|party|birthday/i, "Tell Giorgio the mood: a sophisticated atmosphere or a high-energy party."],
+  [/corporate|brand/i, "Note the format: a networking reception, a dinner or a full celebration."],
+];
+const INPUT_TYPES = { email: "email", phone: "tel", url: "url", password: "password", number: "number", date: "date", time: "time", datetime: "datetime-local" };
+
+function display(f, v) {
+  if (v == null || v === "" || (Array.isArray(v) && !v.length) || typeof v === "object" && !Array.isArray(v)) return "";
+  const label = (x) => (f.choices.find((c) => c.value === x) || {}).label || String(x);
+  if (Array.isArray(v)) return v.map(label).join(", ");
+  if (f.control === "date" && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return longDate(String(v).slice(0, 10));
+  return f.choices.length ? label(v) : String(v);
+}
+const mark = (form, f) => (!f.required || form.requiredIndicator === "NONE") ? "" : form.requiredIndicator === "TEXT" ? " (Required)" : " *";
+
+function fieldHtml(form, f, s) {
+  const v = s.values[f.target], id = `bk-${f.target}`;
+  const lbl = (tag = "label") => `<${tag}${tag === "label" ? ` for="${id}"` : ""}${f.showLabel ? "" : ' class="sr-only"'}>${esc(f.label)}${mark(form, f)}</${tag}>`;
+  const after = `${f.description ? `<span class="help">${esc(f.description)}</span>` : ""}<span class="er" id="err-${f.target}" data-err="${f.target}"></span>`;
+  if (f.control === "radio" || (f.control === "select" && f.choices.length <= 6) || f.control === "checkboxGroup" || f.control === "tags") {
+    const multi = f.control === "checkboxGroup" || f.control === "tags";
+    const tiles = !multi && f.choices.length >= 5;
+    const btns = f.choices.map((c) => `<button type="button" class="${tiles ? "tile" : "chip"}" role="${multi ? "checkbox" : "radio"}" data-choice="${esc(f.target)}" data-value="${esc(c.value)}"${multi ? " data-multi" : ""}${f.readOnly ? " disabled" : ""}>${esc(c.label)}</button>`).join("");
+    return `<fieldset class="fld" style="border:0;padding:0;margin:0" aria-describedby="err-${f.target}">${lbl("legend")}<div class="${tiles ? "gf" : ""}" style="${tiles ? "" : "display:flex;gap:8px;flex-wrap:wrap"}" role="${multi ? "group" : "radiogroup"}">${btns}</div>${after}</fieldset>`;
+  }
+  if (f.control === "checkbox") {
+    return `<div class="fld"><label style="display:flex;gap:12px;align-items:center;color:#fff;font-size:15px"><input type="checkbox" id="${id}" name="${esc(f.target)}" ${v === true ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--color-primary)">${esc(f.label)}${mark(form, f)}</label>${after}</div>`;
+  }
+  if (f.control === "select") {
+    return `<div class="fld">${lbl()}<select id="${id}" name="${esc(f.target)}"><option value="">${esc(f.placeholder || "Choose…")}</option>${f.choices.map((c) => `<option value="${esc(c.value)}"${v === c.value ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</select>${after}</div>`;
+  }
+  if (f.control === "textarea") {
+    return `<div class="fld">${lbl()}<textarea id="${id}" name="${esc(f.target)}" rows="4"${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ""}${f.validation.maxLength ? ` maxlength="${f.validation.maxLength}"` : ""}${f.readOnly ? " readonly" : ""} aria-describedby="err-${f.target}">${esc(v || "")}</textarea>${after}</div>`;
+  }
+  const type = INPUT_TYPES[f.control] || (["text"].includes(f.control) ? "text" : null);
+  if (!type) return `<div class="fld">${lbl("span")}<span class="help">This question can be answered by email or WhatsApp.</span></div>`;
+  const val = f.validation, attrs = [
+    f.control === "number" ? `min="${val.minimum ?? ""}" max="${val.maximum ?? ""}" step="${val.multipleOf ?? "any"}" inputmode="numeric"` : "",
+    f.control === "date" && val.minDate ? `min="${esc(val.minDate.slice(0, 10))}"` : "",
+    f.control === "date" && val.maxDate ? `max="${esc(val.maxDate.slice(0, 10))}"` : "",
+    f.identifier === "CONTACTS_EMAIL" ? 'autocomplete="email"' : f.identifier === "CONTACTS_PHONE" ? 'autocomplete="tel"' : f.identifier === "CONTACTS_FIRST_NAME" ? 'autocomplete="given-name"' : "",
+    f.placeholder ? `placeholder="${esc(f.placeholder)}"` : "",
+    f.readOnly ? "readonly" : "",
+  ].filter(Boolean).join(" ");
+  return `<div class="fld">${lbl()}<input type="${type}" id="${id}" name="${esc(f.target)}" value="${esc(v ?? "")}" ${attrs} aria-describedby="err-${f.target}">${f.control === "date" ? '<span class="help" data-datenote></span>' : ""}${after}</div>`;
+}
+
+function renderBooking(s) {
+  if (s.outcome) {
+    if (s.outcome.url) { s.outcome.newTab ? window.open(s.outcome.url, "_blank", "noopener") : window.location.assign(s.outcome.url); return; }
+    renderedKey = "outcome";
+    const paras = (s.outcome.message || "Thank you. Your request is with Giorgio.").split("\n").filter(Boolean).map((p) => `<p style="margin:0;max-width:480px;color:#d4d4d8;font-size:17px">${esc(p)}</p>`).join("");
+    body.innerHTML = `<div class="stp" style="padding:48px 32px 52px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px">
+      <img src="/brand/mark-full.svg" alt="" width="92" height="105"><h3 class="h-xl" style="font-size:44px">Request sent</h3>${paras}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn b-blue" href="${WHATSAPP}">Message on WhatsApp</a><button type="button" class="btn b-ghost" data-close>Close</button></div></div>`;
+    return;
+  }
+  if (!s.form) {
+    renderedKey = "loading";
+    body.innerHTML = s.errors["@form"]
+      ? `<p class="er" role="alert" style="padding:32px;margin:0">${esc(s.errors["@form"])}</p>`
+      : '<div style="padding:32px;display:flex;flex-direction:column;gap:16px"><div class="sk" style="height:34px;width:50%"></div><div class="gf"><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div></div>';
+    return;
+  }
+  const form = s.form;
+  if (pendingDate) {
+    const df = form.fields.find((f) => f.control === "date");
+    const d = pendingDate; pendingDate = null;
+    if (df) { store.setValue(df.target, d); return; }
+  }
+  if (s.closed) {
+    renderedKey = "closed";
+    body.innerHTML = `<p style="padding:32px;margin:0;color:#d4d4d8">${esc(form.disabledMessage || "Booking requests are paused right now. Please get in touch by email or WhatsApp.")}</p>`;
+    return;
+  }
+  const step = form.steps[s.step] || form.steps[0];
+  const last = s.step >= form.steps.length - 1;
+  const fields = form.fields.filter((f) => f.stepId === step.id);
+  const key = step.id + "|" + fields.map((f) => f.target + ":" + f.choices.length).join(",");
+
+  // Render the inputs once per step; later renders only touch values, errors and buttons.
+  if (key !== renderedKey) {
+    renderedKey = key;
+    const progress = form.steps.length > 1
+      ? `<ol style="display:flex;gap:10px;padding:24px 32px 0;margin:0;list-style:none" aria-label="Progress">${form.steps.map((st, i) => `<li class="pg${i <= s.step ? " on" : ""}"${i === s.step ? ' aria-current="step"' : ""}><i></i><span class="hide-m">${esc(st.name || `Step ${i + 1}`)}</span></li>`).join("")}</ol>`
+      : "";
+    body.innerHTML = `${progress}<div class="gm">
+      <form id="bk-form" novalidate style="padding:32px;display:flex;flex-direction:column;gap:24px;min-height:440px">
+        <div class="stp" style="display:flex;flex-direction:column;gap:22px">
+          ${step.name ? `<h3 class="dsp" style="margin:0;font-size:30px;font-weight:800;text-transform:uppercase">${esc(step.name)}</h3>` : ""}
+          ${fields.map((f) => fieldHtml(form, f, s)).join("")}
+        </div>
+        <p class="er" id="bk-form-error" role="alert" style="margin:0" hidden></p>
+        <div style="display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px">
+          ${s.step > 0 ? `<button type="button" class="btn b-ghost" data-back>${esc(form.previousText || "Back")}</button>` : '<button type="button" class="btn b-ghost" data-close>Cancel</button>'}
+          ${last ? `<button type="submit" class="btn b-coral" data-primary>${esc(form.submitText || "Send request")}</button>` : `<button type="submit" class="btn b-blue" data-primary>${esc(form.nextText || "Continue")} ${ARROW}</button>`}
+        </div>
+      </form>
+      <aside class="rail" style="background:#0c0c10;border-left:1px solid rgb(255 255 255 / .08);padding:32px 28px;display:flex;flex-direction:column;gap:16px">
+        <span style="font-size:13px;font-weight:600;color:var(--color-muted-foreground)">Booking notes</span>
+        <div style="background:#141419;border-radius:16px;padding:14px 16px;font-size:14px;display:flex;flex-direction:column;gap:8px"><span data-note-date></span><span data-note-tip style="color:var(--color-muted-foreground)"></span></div>
+        <span style="font-size:13px;font-weight:600;color:var(--color-muted-foreground);margin-top:8px">Your request</span>
+        <div data-summary style="display:flex;flex-direction:column;gap:10px"></div>
+      </aside></div>`;
+  }
+  patchBooking(s, form, fields, last);
+}
+
+function patchBooking(s, form, fields, last) {
+  const formEl = $("#bk-form");
+  if (!formEl) return;
+  for (const f of fields) {
+    const v = s.values[f.target], err = s.errors[f.target] || "";
+    $$(`[data-choice="${CSS.escape(f.target)}"]`, formEl).forEach((b) => {
+      const on = Array.isArray(v) ? v.includes(b.dataset.value) : v === b.dataset.value;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+    });
+    const input = formEl.elements.namedItem(f.target);
+    if (input && "value" in input && input.type !== "checkbox" && document.activeElement !== input) {
+      const want = v == null ? "" : String(v);
+      if (input.value !== want) input.value = want;
+    }
+    if (input && input.toggleAttribute) input.toggleAttribute("aria-invalid", !!err);
+    const errEl = $(`[data-err="${CSS.escape(f.target)}"]`, formEl);
+    if (errEl) errEl.textContent = err;
+  }
+  const formErr = $("#bk-form-error");
+  formErr.hidden = !s.errors["@form"];
+  formErr.textContent = s.errors["@form"] || "";
+  const primary = $("[data-primary]", formEl);
+  if (primary) { primary.disabled = s.loading; primary.setAttribute("aria-busy", String(s.loading)); }
+
+  // Rail and subtitle, from the schema and the current values only.
+  const df = form.fields.find((f) => f.control === "date");
+  const choice = form.fields.find((f) => f.control === "radio");
+  const date = df ? String(s.values[df.target] || "").slice(0, 10) : "";
+  const occ = choice ? display(choice, s.values[choice.target]) : "";
+  const booked = date && cal.events[date];
+  $("[data-note-date]").textContent = !date
+    ? "Pick any date. Open dates on the calendar are the quickest to confirm."
+    : booked ? `${longDate(date)} shows as booked. Send the request anyway and Giorgio will let you know.` : `${longDate(date)} is open on the calendar.`;
+  $("[data-note-tip]").textContent = (TIPS.find(([re]) => re.test(occ)) || [, "Pick the occasion and Giorgio will tailor the proposal to it."])[1];
+  const dn = $("[data-datenote]", formEl);
+  if (dn) { dn.textContent = booked ? `This date shows as ${booked.priv ? "a private booking" : "booked"}. You can still ask.` : ""; dn.style.color = "var(--color-destructive)"; }
+  const rows = form.fields.map((f) => [f.label, display(f, s.values[f.target])]).filter((r) => r[1]);
+  $("[data-summary]").innerHTML = rows.length
+    ? rows.map(([k, v]) => `<div class="rail-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")
+    : '<span style="font-size:14px;color:var(--color-subtle)">Your answers appear here as you go.</span>';
+  sub.textContent = [occ, date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? longDate(date) : ""].filter(Boolean).join(" · ") || "New booking request";
+}
+
+body.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-choice]");
+  if (c && store) {
+    const s = store.getState(), t = c.dataset.choice, v = c.dataset.value;
+    if (c.hasAttribute("data-multi")) {
+      const arr = Array.isArray(s.values[t]) ? s.values[t] : [];
+      store.setValue(t, arr.includes(v) ? arr.filter((x) => x !== v) : arr.concat(v));
+    } else store.setValue(t, v);
+    store.validate(t);
+    return;
+  }
+  if (e.target.closest("[data-back]") && store) store.previous();
+});
+body.addEventListener("input", (e) => {
+  const el = e.target;
+  if (!store || !el.name) return;
+  if (el.type === "checkbox") store.setValue(el.name, el.checked);
+  else if (el.type === "number") store.setValue(el.name, el.value === "" ? "" : Number(el.value));
+  else store.setValue(el.name, el.value);
+});
+body.addEventListener("change", (e) => { if (e.target.tagName === "SELECT" && store) store.setValue(e.target.name, e.target.value); });
+body.addEventListener("focusout", (e) => { if (store && e.target.name) store.validate(e.target.name); });
+body.addEventListener("submit", (e) => {
+  if (!store) return;
+  const s = store.getState();
+  if (s.form && s.step < s.form.steps.length - 1) store.next(e); else store.submit(e);
+});
+
+async function openBooking(date) {
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  try {
+    if (!forms) forms = await import("/js/wix/form-store.js");
+    if (unsub) unsub();
+    store = forms.createFormStore({ formId: BOOKING_FORM_ID });
+    renderedKey = "";
+    pendingDate = date || null;
+    unsub = store.subscribe(renderBooking);
+    renderBooking(store.getState());
+    store.start();
+  } catch {
+    body.innerHTML = `<p class="er" role="alert" style="padding:32px;margin:0">The booking form could not load. Please email <a href="mailto:George.an@hotmail.com">George.an@hotmail.com</a> or message <a href="${WHATSAPP}">WhatsApp</a>.</p>`;
+  }
+  setTimeout(() => $("button, input", modal)?.focus(), 60);
+}
+function closeBooking() {
+  modal.hidden = true;
+  document.body.style.overflow = "";
+  if (unsub) { unsub(); unsub = null; }
+  if (store) { store.stop(); store = null; }
+}
+modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest("[data-close]")) closeBooking(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeBooking(); });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-book]");
+  if (b && !b.closest("#booking")) { e.preventDefault(); openBooking(null); }
+});

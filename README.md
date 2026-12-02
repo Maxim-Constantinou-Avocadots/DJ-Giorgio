@@ -2,7 +2,7 @@
 
 Premium branded website for **Giorgio Andreou**, a Cyprus-based DJ for weddings, private celebrations and corporate events. Designed and built by [Avocadots](https://avocadots.com).
 
-**Status:** Home page built on Wix Headless (Astro); it goes live when the deploy workflow first runs (see below). Other pages to follow.
+**Status:** Home page live on Wix Headless (static pages + Wix modules). Other pages to follow.
 
 - Live site: https://dj-giorgio-avocadots-0a09.wix-site-host.com
 - Wix dashboard: https://manage.wix.com/dashboard/b962d4d1-9c90-418c-bb98-82b4f1186260
@@ -10,18 +10,17 @@ Premium branded website for **Giorgio Andreou**, a Cyprus-based DJ for weddings,
 
 ## How deploys work
 
-Every push to `main` that touches `web/` runs `.github/workflows/deploy-wix.yml`, which builds the
-Astro project with the Wix CLI and releases it to the Wix site (`wix build`, then `wix release`).
-Run it by hand from the Actions tab with **Run workflow**.
+`site/` is the website, file for file: `index.html` at the root, `css/`, `js/`, `brand/`. GitHub is
+the source; Wix serves what is published from it.
 
-It needs one repository secret, `WIX_API_KEY`:
-
-1. Wix API Keys Manager: https://manage.wix.com/account/api-keys → generate a key, give it access to
-   the **DJ Giorgio** site only, with the site permissions it needs to manage and publish the site.
-2. GitHub → this repo → Settings → Secrets and variables → Actions → New repository secret,
-   name `WIX_API_KEY`, value the key.
-
-Local work: `cd web && npm install && npx wix login && npm run dev`.
+- **Publishing:** after a change is pushed to `main`, the Wix site pulls the changed files from this
+  (public) repo at that commit and publishes them, through the Wix MCP (`wix.headless.files.patch`).
+  Ask Claude to "publish the latest commit to Wix". No API key or CI secret is needed.
+- **Wix modules:** `/js/wix/*.js` on the live site (Forms + CMS data layers, installed with
+  `wix.headless.modules.install`) are not in this repo. Don't add files under `site/js/wix/`.
+- **Pages are files:** Wix static hosting serves files, not folders. New pages go at the root of
+  `site/` (`about.html`, `services.html`, …) and are linked as `/about.html`.
+- **Pictures** live in the site's Wix Media (`static.wixstatic.com`), not in the repo.
 
 ## What the owner manages in Wix (no code)
 
@@ -46,9 +45,8 @@ Local work: `cd web && npm install && npx wix login && npm run dev`.
 
 | Path | What it is |
 |---|---|
-| `web/` | **The website**: Wix-managed Astro project (`wix.config.json` names the site). Home page in `web/src/pages/index.astro`, islands in `web/src/components/home/`, Wix data layers in `web/src/wix/` (shipped by the Wix headless kit, don't edit). |
-| `.github/workflows/deploy-wix.yml` | Build + release to Wix on push to `main`. |
-| `design/canvas/Main.dc.html` | The original home page design in Claude Design's format (reference only; the live site is `web/`). |
+| `site/` | **The website**: static pages published to Wix. `index.html` (home), `css/site.css` (brand tokens + components), `js/home.js` (sound, equaliser, calendar, booking form), `brand/` (logo SVGs). |
+| `design/canvas/Main.dc.html` | The original home page design in Claude Design's format (reference only; the live site is `site/`). |
 | `design/canvas/canvas.json` | Canvas index (artboard size and placement). |
 | `assets/logo/` | Logo SVGs: symbol (full colour / white / black), single-line and stacked wordmark (white / black). |
 | `assets/photos/` | Placeholder photos cropped from the brand presentation. |
@@ -93,7 +91,7 @@ White on blue passes WCAG AAA (7.4:1). Black on blue and blue on black fail for 
 - **Music:** a synthesised house loop (Web Audio) stands in for the client's track. Browsers block autoplay with sound, so it starts on a click. Needs a licensed MP3 from the client.
 - **Calendar data:** the Calendar collection is empty until Giorgio adds his dates in the dashboard.
 - **Booking notifications:** set who gets an email for each new request in the form's settings (Forms → Booking request).
-- **Music:** to use a real track, add the MP3 to `web/public/audio/` and set `TRACK_URL` in `web/src/lib/sound.ts`.
+- **Music:** to use a real track, add the MP3 to Wix Media (or `site/audio/`) and set `TRACK_URL` at the top of `site/js/home.js`.
 
 ## Open questions for the client
 
