@@ -45,7 +45,7 @@ the source; Wix serves what is published from it.
 
 | Path | What it is |
 |---|---|
-| `site/` | **The website**: static pages published to Wix. `index.html` (home), `css/site.css` (brand tokens + components), `js/home.js` (sound, equaliser, calendar, booking form), `brand/` (logo SVGs). |
+| `site/` | **The website**: static pages published to Wix. `index.html` (home), `css/site.css` (brand tokens + components), `js/home.js` (sound, equaliser, calendar, booking form), `brand/` (logo SVG masters; the live pages load the copies in Wix Media). |
 | `design/canvas/Main.dc.html` | The original home page design in Claude Design's format (reference only; the live site is `site/`). |
 | `design/canvas/canvas.json` | Canvas index (artboard size and placement). |
 | `assets/logo/` | Logo SVGs: symbol (full colour / white / black), single-line and stacked wordmark (white / black). |

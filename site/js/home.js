@@ -397,7 +397,7 @@ function renderBooking(s) {
     renderedKey = "outcome";
     const paras = (s.outcome.message || "Thank you. Your request is with Giorgio.").split("\n").filter(Boolean).map((p) => `<p style="margin:0;max-width:480px;color:#d4d4d8;font-size:17px">${esc(p)}</p>`).join("");
     body.innerHTML = `<div class="stp" style="padding:48px 32px 52px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px">
-      <img src="/brand/mark-full.svg" alt="" width="92" height="105"><h3 class="h-xl" style="font-size:44px">Request sent</h3>${paras}
+      <img src="https://static.wixstatic.com/shapes/2ea7da_e7ae50786e6944968e41195b4c461b51.svg" alt="" width="92" height="105"><h3 class="h-xl" style="font-size:44px">Request sent</h3>${paras}
       <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn b-blue" href="${WHATSAPP}">Message on WhatsApp</a><button type="button" class="btn b-ghost" data-close>Close</button></div></div>`;
     return;
   }
