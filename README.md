@@ -2,9 +2,35 @@
 
 Premium branded website for **Giorgio Andreou**, a Cyprus-based DJ for weddings, private celebrations and corporate events. Designed and built by [Avocadots](https://avocadots.com).
 
-**Status:** Home page v1 designed (2 Dec 2026). Other pages to follow.
+**Status:** Home page built on Wix Headless (Astro); it goes live when the deploy workflow first runs (see below). Other pages to follow.
 
-- Live design canvas (Claude Design): https://claude.ai/artifact/KRYmAVCMoFp9xd7G9pH6N4
+- Live site: https://dj-giorgio-avocadots-0a09.wix-site-host.com
+- Wix dashboard: https://manage.wix.com/dashboard/b962d4d1-9c90-418c-bb98-82b4f1186260
+- Design canvas (Claude Design): https://claude.ai/artifact/KRYmAVCMoFp9xd7G9pH6N4
+
+## How deploys work
+
+Every push to `main` that touches `web/` runs `.github/workflows/deploy-wix.yml`, which builds the
+Astro project with the Wix CLI and releases it to the Wix site (`wix build`, then `wix release`).
+Run it by hand from the Actions tab with **Run workflow**.
+
+It needs one repository secret, `WIX_API_KEY`:
+
+1. Wix API Keys Manager: https://manage.wix.com/account/api-keys → generate a key, give it access to
+   the **DJ Giorgio** site only, with the site permissions it needs to manage and publish the site.
+2. GitHub → this repo → Settings → Secrets and variables → Actions → New repository secret,
+   name `WIX_API_KEY`, value the key.
+
+Local work: `cd web && npm install && npx wix login && npm run dev`.
+
+## What the owner manages in Wix (no code)
+
+| What | Where |
+|---|---|
+| Calendar dates (booked / private) | Dashboard → CMS → **Calendar**: one item per date (Event name, Date, Private booking, Venue, City, Country, Start time) |
+| Booking request form (fields, steps, wording, thank-you, notifications) | Dashboard → Forms → **Booking request** |
+| Booking requests received | Dashboard → Forms → Booking request → Submissions |
+| Page title, description, social image | Dashboard → SEO Settings → Main Pages |
 
 ## Sitemap
 
@@ -20,7 +46,9 @@ Premium branded website for **Giorgio Andreou**, a Cyprus-based DJ for weddings,
 
 | Path | What it is |
 |---|---|
-| `design/canvas/Main.dc.html` | Home page source, in Claude Design's component format (`.dc.html`). It runs inside the Claude Design canvas runtime, not as a standalone page. |
+| `web/` | **The website**: Wix-managed Astro project (`wix.config.json` names the site). Home page in `web/src/pages/index.astro`, islands in `web/src/components/home/`, Wix data layers in `web/src/wix/` (shipped by the Wix headless kit, don't edit). |
+| `.github/workflows/deploy-wix.yml` | Build + release to Wix on push to `main`. |
+| `design/canvas/Main.dc.html` | The original home page design in Claude Design's format (reference only; the live site is `web/`). |
 | `design/canvas/canvas.json` | Canvas index (artboard size and placement). |
 | `assets/logo/` | Logo SVGs: symbol (full colour / white / black), single-line and stacked wordmark (white / black). |
 | `assets/photos/` | Placeholder photos cropped from the brand presentation. |
@@ -63,8 +91,9 @@ White on blue passes WCAG AAA (7.4:1). Black on blue and blue on black fail for 
 - **Logo:** symbol rebuilt from measured geometry, wordmark traced from the brand PDF. Replace with the designer's master SVGs.
 - **Photos:** cropped from the brand presentation mockups; final event photography needed.
 - **Music:** a synthesised house loop (Web Audio) stands in for the client's track. Browsers block autoplay with sound, so it starts on a click. Needs a licensed MP3 from the client.
-- **Calendar data:** generated sample dates. Back end to decide with the build platform (e.g. Giorgio's Google Calendar as the source).
-- **Booking form:** no submission endpoint yet. Enquiries should go to George.an@hotmail.com, with WhatsApp +357 96552794.
+- **Calendar data:** the Calendar collection is empty until Giorgio adds his dates in the dashboard.
+- **Booking notifications:** set who gets an email for each new request in the form's settings (Forms → Booking request).
+- **Music:** to use a real track, add the MP3 to `web/public/audio/` and set `TRACK_URL` in `web/src/lib/sound.ts`.
 
 ## Open questions for the client
 

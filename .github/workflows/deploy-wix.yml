@@ -1,0 +1,71 @@
+# Builds the Astro site in web/ and releases it to the Wix Headless site on every push to main.
+# Needs one repository secret: WIX_API_KEY (Wix API Keys Manager, access limited to this site).
+name: Deploy to Wix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/deploy-wix.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: wix-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check the API key is set
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: |
+          if [ -z "$WIX_API_KEY" ]; then
+            echo "::error::Add the WIX_API_KEY secret in GitHub → Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Log in to Wix
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: npx wix login --api-key "$WIX_API_KEY"
+
+      - name: Environment
+        run: |
+          # The build needs these keys to exist; Wix hosting injects the real values at release.
+          printf '%s\n' \
+            'WIX_CLIENT_ID="f06333ba-6199-420a-9050-3f1427f18584"' \
+            'WIX_CLOUD_PROVIDER="KUBERNETES"' \
+            'WIX_CLIENT_INSTANCE_ID="set-at-release"' \
+            'WIX_CLIENT_PUBLIC_KEY="set-at-release"' \
+            'WIX_CLIENT_SECRET="set-at-release"' > .env.local
+          npx wix env pull || echo "::warning::wix env pull failed; building with the placeholder environment"
+
+      - name: Build
+        run: npx wix build
+
+      - name: Release
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          COMMENT="$(printf '%s' "${GITHUB_SHA:0:7} ${COMMIT_MESSAGE:-manual release}" | head -n 1 | cut -c1-200)"
+          npx wix release --comment "$COMMENT" --version-type minor
