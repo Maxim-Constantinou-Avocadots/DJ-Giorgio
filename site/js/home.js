@@ -231,7 +231,7 @@ function toEvent(item) {
 const metaOf = (e) => (e.priv ? "Details are kept private" : [e.venue, e.city, e.country].filter(Boolean).join(" · "));
 
 function renderCalendar() {
-  $("#cal-month").innerHTML = `${MONTHS[cal.m]} <span style="color:#52525b">${cal.y}</span>`;
+  $("#cal-month").innerHTML = `${MONTHS[cal.m]} <span class="yr">${cal.y}</span>`;
   $("#cal-prev").disabled = cal.y === now.getFullYear() && cal.m === now.getMonth();
   const first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(cal.y, cal.m + 1, 0).getDate();
   let html = "";

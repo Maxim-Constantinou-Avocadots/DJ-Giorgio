@@ -190,7 +190,7 @@
         <p style="margin: 0; max-width: 400px; font-size: 17px; color: var(--color-muted-foreground)">Blue dates are booked. Tap one to see the event. Every open date can be requested in about a minute.</p>
       </div>
       <div class="gcal">
-        <div data-rv style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 28px; padding: 28px">
+        <div data-rv class="cal-card" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 28px; padding: 28px">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px">
             <h3 class="dsp" id="cal-month" aria-live="polite" style="margin: 0; font-size: 40px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: -.03em">&nbsp;</h3>
             <div style="display: flex; gap: 8px">
@@ -198,7 +198,7 @@
               <button type="button" class="ib" id="cal-next" style="width: 48px; height: 48px" aria-label="Next month"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
             </div>
           </div>
-          <div class="g7" aria-hidden="true" style="margin-bottom: 8px; font-size: 12px; color: var(--color-subtle); font-weight: 600; text-align: center"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="g7" aria-hidden="true" style="margin-bottom: 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-subtle); font-weight: 600; text-align: center"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
           <div class="g7" id="cal-grid"></div>
           <p class="er" id="cal-error" role="alert" style="margin: 14px 0 0" hidden></p>
           <div style="display: flex; gap: 22px; flex-wrap: wrap; margin-top: 22px; font-size: 13px; color: var(--color-muted-foreground); align-items: center">
@@ -208,9 +208,9 @@
           </div>
         </div>
         <div data-rv style="display: flex; flex-direction: column; gap: 16px; transition-delay: .15s">
-          <div id="cal-panel" class="fi" style="background: #0c0c10; border: 1px solid var(--color-border); border-radius: 28px; padding: 24px; min-height: 172px"></div>
+          <div id="cal-panel" class="fi" style="background: var(--color-primary); border-radius: 28px; padding: 28px; min-height: 200px"></div>
           <div id="cal-upcoming" style="display: flex; flex-direction: column; gap: 12px"></div>
-          <div style="border: 1px dashed rgb(255 255 255 / .22); border-radius: 22px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+          <div class="cal-cta" style="border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 9999px; padding: 12px 12px 12px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
             <span style="color: #d4d4d8; font-size: 15px; max-width: 220px">Have a date in mind that isn’t this month?</span>
             <button type="button" class="btn b-white" data-book style="min-height: 46px">Request a booking</button>
           </div>
