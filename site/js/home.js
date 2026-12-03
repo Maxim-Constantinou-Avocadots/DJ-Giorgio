@@ -231,6 +231,7 @@ function toEvent(item) {
 const metaOf = (e) => (e.priv ? "Details are kept private" : [e.venue, e.city, e.country].filter(Boolean).join(" · "));
 
 function renderCalendar() {
+  if (!$("#cal-grid")) return;
   $("#cal-month").innerHTML = `${MONTHS[cal.m]} <span class="yr">${cal.y}</span>`;
   $("#cal-prev").disabled = cal.y === now.getFullYear() && cal.m === now.getMonth();
   const first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(cal.y, cal.m + 1, 0).getDate();
@@ -312,16 +313,16 @@ async function loadMonth() {
   renderCalendar();
 }
 
-$("#cal-prev").addEventListener("click", () => { const d = new Date(cal.y, cal.m - 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCalendar(); loadMonth(); });
-$("#cal-next").addEventListener("click", () => { const d = new Date(cal.y, cal.m + 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCalendar(); loadMonth(); });
-$("#cal-grid").addEventListener("click", (e) => {
+$("#cal-prev")?.addEventListener("click", () => { const d = new Date(cal.y, cal.m - 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCalendar(); loadMonth(); });
+$("#cal-next")?.addEventListener("click", () => { const d = new Date(cal.y, cal.m + 1, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = null; renderCalendar(); loadMonth(); });
+$("#cal-grid")?.addEventListener("click", (e) => {
   const b = e.target.closest("[data-day]");
   if (!b || b.disabled) return;
   const key = b.dataset.day;
   if (cal.events[key]) { cal.sel = key; renderCalendar(); } else openBooking(key);
 });
-$("#cal-panel").addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) { cal.sel = null; renderCalendar(); } });
-$("#cal-upcoming").addEventListener("click", (e) => {
+$("#cal-panel")?.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) { cal.sel = null; renderCalendar(); } });
+$("#cal-upcoming")?.addEventListener("click", (e) => {
   const b = e.target.closest("[data-jump]");
   if (!b) return;
   const [y, m] = parts(b.dataset.jump);
@@ -347,6 +348,7 @@ import("/js/wix/items.js")
 
 /* ─── Booking request: the Wix Form, rendered from its schema ─────────────────────────────── */
 const modal = $("#booking"), body = $("#bk-body"), sub = $("#bk-sub");
+const INLINE = !!modal && modal.hasAttribute("data-inline");
 let forms = null, store = null, unsub = null, pendingDate = null, pendingPresets = null, renderedKey = "";
 
 const TIPS = [
@@ -410,7 +412,7 @@ function renderBooking(s) {
     const paras = (s.outcome.message || "Thank you. Your request is with Giorgio.").split("\n").filter(Boolean).map((p) => `<p style="margin:0;max-width:480px;color:#d4d4d8;font-size:17px">${esc(p)}</p>`).join("");
     body.innerHTML = `<div class="stp" style="padding:48px 32px 52px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px">
       <img src="https://static.wixstatic.com/shapes/2ea7da_e7ae50786e6944968e41195b4c461b51.svg" alt="" width="92" height="105"><h3 class="h-xl" style="font-size:44px">Request sent</h3>${paras}
-      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn b-blue" href="${WHATSAPP}">Message on WhatsApp</a><button type="button" class="btn b-ghost" data-close>Close</button></div></div>`;
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn b-blue" href="${WHATSAPP}">Message on WhatsApp</a>${INLINE ? '<button type="button" class="btn b-ghost" data-restart>Send another request</button>' : '<button type="button" class="btn b-ghost" data-close>Close</button>'}</div></div>`;
     return;
   }
   if (!s.form) {
@@ -461,7 +463,7 @@ function renderBooking(s) {
         </div>
         <p class="er" id="bk-form-error" role="alert" style="margin:0" hidden></p>
         <div style="display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px">
-          ${s.step > 0 ? `<button type="button" class="btn b-ghost" data-back>${esc(form.previousText || "Back")}</button>` : '<button type="button" class="btn b-ghost" data-close>Cancel</button>'}
+          ${s.step > 0 ? `<button type="button" class="btn b-ghost" data-back>${esc(form.previousText || "Back")}</button>` : INLINE ? "<span></span>" : '<button type="button" class="btn b-ghost" data-close>Cancel</button>'}
           ${last ? `<button type="submit" class="btn b-coral" data-primary>${esc(form.submitText || "Send request")}</button>` : `<button type="submit" class="btn b-blue" data-primary>${esc(form.nextText || "Continue")} ${ARROW}</button>`}
         </div>
       </form>
@@ -557,10 +559,9 @@ body.addEventListener("submit", (e) => {
   if (s.form && s.step < s.form.steps.length - 1) store.next(e); else store.submit(e);
 });
 
-async function openBooking(date, presets) {
+async function openBooking(date, presets, quiet) {
   modal.hidden = false;
-  document.body.style.overflow = "hidden";
-  lenis?.stop();
+  if (!INLINE) { document.body.style.overflow = "hidden"; lenis?.stop(); }
   try {
     if (!forms) forms = await import("/js/wix/form-store.js");
     if (unsub) unsub();
@@ -574,9 +575,10 @@ async function openBooking(date, presets) {
   } catch {
     body.innerHTML = `<p class="er" role="alert" style="padding:32px;margin:0">The booking form could not load. Please email <a href="mailto:George.an@hotmail.com">George.an@hotmail.com</a> or message <a href="${WHATSAPP}">WhatsApp</a>.</p>`;
   }
-  setTimeout(() => $("button, input", modal)?.focus(), 60);
+  if (!quiet) setTimeout(() => $("button, input", modal)?.focus({ preventScroll: INLINE }), 60);
 }
 function closeBooking() {
+  if (INLINE) return;
   modal.hidden = true;
   document.body.style.overflow = "";
   dpClose();
@@ -584,7 +586,7 @@ function closeBooking() {
   if (unsub) { unsub(); unsub = null; }
   if (store) { store.stop(); store = null; }
 }
-modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest("[data-close]")) closeBooking(); });
+modal.addEventListener("click", (e) => { if (e.target.closest("[data-restart]")) { openBooking(null); return; } if (e.target === modal || e.target.closest("[data-close]")) closeBooking(); });
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeBooking(); });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-book]");
@@ -746,3 +748,15 @@ if (window.Lenis && !reduceMotion) {
     new MutationObserver((_, obs) => { if (!root.classList.contains("is-loading")) { obs.disconnect(); if (modal.hidden) lenis.start(); } }).observe(root, { attributes: true, attributeFilter: ["class"] });
   }
 }
+
+/* ─── Copy buttons (contact page) and the on-page booking form ─────────────────────────────── */
+const copyStatus = $("[data-copy-status]");
+$$("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+  const label = btn.textContent;
+  let ok = true;
+  try { await navigator.clipboard.writeText(btn.dataset.copy); } catch { ok = false; }
+  btn.textContent = ok ? "Copied" : "Copy failed";
+  if (copyStatus) copyStatus.textContent = ok ? `${btn.dataset.copyLabel || "Text"} copied` : "Copy failed";
+  setTimeout(() => { btn.textContent = label; }, 1600);
+}));
+if (INLINE) openBooking(null, null, true);
