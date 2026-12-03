@@ -912,3 +912,39 @@ function setupGallery(rows, media) {
   lb.addEventListener("pointerdown", (e) => { sx = e.clientX; });
   lb.addEventListener("pointerup", (e) => { if (sx !== null && shown.length > 1 && Math.abs(e.clientX - sx) > 50) lbShow(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
 }
+
+/* ─── About page: words brighten as they scroll into view; counters count up ───────────────── */
+const revealBlocks = $$("[data-reveal-words]").map((el) => {
+  el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="rw">${esc(w)}</span>`).join(" ");
+  return { el, words: $$(".rw", el) };
+});
+if (revealBlocks.length && !reduceMotion) {
+  let rwTick = false;
+  const paint = () => {
+    rwTick = false;
+    const vh = innerHeight;
+    for (const b of revealBlocks) {
+      const r = b.el.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) continue;
+      for (const w of b.words) {
+        const p = Math.min(1, Math.max(0, (vh * 0.8 - w.getBoundingClientRect().top) / (vh * 0.3)));
+        w.style.opacity = (0.16 + p * 0.84).toFixed(3);
+      }
+    }
+  };
+  addEventListener("scroll", () => { if (!rwTick) { rwTick = true; requestAnimationFrame(paint); } }, { passive: true });
+  addEventListener("resize", paint);
+  paint();
+}
+const counters = $$("[data-count]");
+if (counters.length && !reduceMotion && "IntersectionObserver" in window) {
+  counters.forEach((el) => { el.textContent = "0"; });
+  const cio = new IntersectionObserver((entries) => entries.forEach((x) => {
+    if (!x.isIntersecting) return;
+    cio.unobserve(x.target);
+    const el = x.target, to = Number(el.dataset.count), t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / 1200); el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  counters.forEach((el) => cio.observe(el));
+}
