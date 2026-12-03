@@ -49,8 +49,8 @@
   </div>
 </header>
 
-<main id="main">
-  <section class="ct-hero" style="position: relative; overflow: hidden; background: var(--color-primary); display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 76px); min-height: calc(100svh - 76px)">
+<main id="main" class="contact-page">
+  <section class="ct-hero" style="position: relative; overflow: hidden; background: var(--color-primary); display: flex; flex-direction: column; justify-content: center; min-height: 0">
     <div class="heq blk" data-eq data-interactive aria-hidden="true"></div>
     <div class="wrap" style="z-index: 2; width: 100%; padding-top: 56px; padding-bottom: 72px">
       <span class="lbl lbl-w fi">Contact</span>
@@ -73,58 +73,33 @@
     </div>
   </section>
 
-  <section aria-labelledby="ct-details" style="background: #000; padding: 120px 0 56px">
-    <div class="wrap">
-      <div data-rv style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px">
-        <div style="display: flex; flex-direction: column; gap: 22px">
-          <span class="lbl">Contact details</span>
-          <h2 class="h-xl" id="ct-details" style="font-size: clamp(40px, 5vw, 72px)">DJ Giorgio Andreou</h2>
-        </div>
-      </div>
-      <div class="ct-grid">
-        <div class="ct-tile" data-rv>
-          <span class="ct-k">Email</span>
-          <a class="ct-v" href="mailto:George.an@hotmail.com">George.an@hotmail.com</a>
-          <div class="ct-actions"><a class="btn b-blue btn-sm" href="mailto:George.an@hotmail.com">Send an email</a><button type="button" class="btn b-ghost btn-sm" data-copy="George.an@hotmail.com" data-copy-label="Email address">Copy</button></div>
-          <div class="ct-bars" aria-hidden="true"><i style="height: 22px"></i><i class="c" style="height: 30px"></i><i style="height: 44px"></i><i style="height: 18px"></i></div>
-        </div>
-        <div class="ct-tile blue" data-rv style="transition-delay: .08s">
-          <span class="ct-k">Phone / WhatsApp</span>
-          <a class="ct-v" href="tel:+35796552794">+357 96552794</a>
-          <div class="ct-actions"><a class="btn b-black btn-sm" href="https://wa.me/35796552794">Message on WhatsApp</a><a class="btn b-white btn-sm" href="tel:+35796552794">Call</a><button type="button" class="btn b-ghost btn-sm" data-copy="+357 96552794" data-copy-label="Phone number">Copy</button></div>
-          <div class="ct-bars" aria-hidden="true"><i style="height: 30px"></i><i style="height: 16px"></i><i class="c" style="height: 40px"></i><i style="height: 26px"></i></div>
-        </div>
-        <div class="ct-tile" data-rv style="transition-delay: .16s">
-          <span class="ct-k">Instagram</span>
-          <a class="ct-v" href="https://www.instagram.com/giorgioandreou/">@giorgioandreou</a>
-          <div class="ct-actions"><a class="btn b-white btn-sm" href="https://www.instagram.com/giorgioandreou/">Follow on Instagram</a></div>
-          <div class="ct-bars" aria-hidden="true"><i style="height: 16px"></i><i style="height: 38px"></i><i class="c" style="height: 22px"></i><i style="height: 44px"></i></div>
-        </div>
-        <div class="ct-tile" data-rv style="transition-delay: .24s">
-          <span class="ct-k">Location</span>
-          <span class="ct-v">Cyprus</span>
-          <p class="ct-note">Available for bookings in Cyprus and internationally.</p>
-          <div class="ct-bars" aria-hidden="true"><i style="height: 36px"></i><i class="c" style="height: 18px"></i><i style="height: 24px"></i><i style="height: 40px"></i></div>
-        </div>
-      </div>
-      <span class="sr-only" aria-live="polite" data-copy-status></span>
-    </div>
-  </section>
-
-  <section id="book" style="background: #000; padding: 64px 0 140px">
+  <section id="book" class="ct-book" style="background: #000; padding: 64px 0 80px">
     <div class="wrap">
       <div data-rv style="display: flex; flex-direction: column; gap: 22px; margin-bottom: 40px">
-        <span class="lbl">Booking request</span>
-        <h2 class="h-xl" style="font-size: clamp(44px, 6.4vw, 104px)">Check availability</h2>
+        <span class="lbl">Your enquiry</span>
+        <h2 class="h-xl" style="font-size: clamp(36px, 4vw, 56px)">Tell Giorgio about your event</h2>
+        <p class="ct-response">Giorgio will reply by email to confirm availability and discuss your personalised proposal. Prefer to talk first? <a href="https://wa.me/35796552794">Message on WhatsApp</a>.</p>
       </div>
       <div id="booking" class="bk-inline" data-inline data-rv>
         <div class="mbox" role="region" aria-labelledby="bk-title">
           <div style="padding: 28px 32px 0">
-            <h3 class="h-xl" id="bk-title" style="font-size: 30px; line-height: 1">Book Giorgio</h3>
-            <p id="bk-sub" style="margin: 8px 0 0; color: var(--color-muted-foreground); font-size: 14px">New booking request</p>
+            <h3 class="h-xl" id="bk-title" style="font-size: 30px; line-height: 1">Check your date</h3>
+            <p id="bk-sub" style="margin: 8px 0 0; color: var(--color-muted-foreground); font-size: 14px">New enquiry</p>
+        <p class="bk-intro">Tell Giorgio a little about your event to request availability and a personalised proposal.</p>
           </div>
           <div id="bk-body"></div>
         </div>
+      </div>
+    </div>
+  </section>
+  <section class="ct-alternatives" aria-labelledby="ct-details">
+    <div class="wrap">
+      <span class="lbl">Other ways to get in touch</span>
+      <h2 class="dsp" id="ct-details">Contact Giorgio directly</h2>
+      <div class="ct-direct-grid">
+        <div><span class="ct-k">Email</span><a href="mailto:George.an@hotmail.com">George.an@hotmail.com</a></div>
+        <div><span class="ct-k">Phone / WhatsApp</span><a href="tel:+35796552794">+357 96552794</a><a class="btn b-blue btn-sm" href="https://wa.me/35796552794">Message on WhatsApp</a></div>
+        <div><span class="ct-k">Instagram</span><a href="https://www.instagram.com/giorgioandreou/">@giorgioandreou</a><p>Based in Cyprus · available internationally.</p></div>
       </div>
     </div>
   </section>

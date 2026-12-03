@@ -375,7 +375,7 @@ function display(f, v) {
   if (f.control === "date" && /^\d{4}-\d{2}-\d{2}/.test(String(v))) return longDate(String(v).slice(0, 10));
   return f.choices.length ? label(v) : String(v);
 }
-const mark = (form, f) => (!f.required || form.requiredIndicator === "NONE") ? "" : form.requiredIndicator === "TEXT" ? " (Required)" : " *";
+const mark = (form, f) => !f.required ? " (optional)" : form.requiredIndicator === "NONE" ? "" : form.requiredIndicator === "TEXT" ? " (Required)" : " *";
 
 function fieldHtml(form, f, s) {
   const v = s.values[f.target], id = `bk-${f.target}`;
@@ -418,9 +418,9 @@ function renderBooking(s) {
   if (s.outcome) {
     if (s.outcome.url) { s.outcome.newTab ? window.open(s.outcome.url, "_blank", "noopener") : window.location.assign(s.outcome.url); return; }
     renderedKey = "outcome";
-    const paras = (s.outcome.message || "Thank you. Your request is with Giorgio.").split("\n").filter(Boolean).map((p) => `<p style="margin:0;max-width:480px;color:#d4d4d8;font-size:17px">${esc(p)}</p>`).join("");
+    const paras = ("Thanks—your enquiry has been received. Giorgio will contact you using the details provided.").split("\n").filter(Boolean).map((p) => `<p style="margin:0;max-width:480px;color:#d4d4d8;font-size:17px">${esc(p)}</p>`).join("");
     body.innerHTML = `<div class="stp" style="padding:48px 32px 52px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px">
-      <img src="https://static.wixstatic.com/shapes/2ea7da_e7ae50786e6944968e41195b4c461b51.svg" alt="" width="92" height="105"><h3 class="h-xl" style="font-size:44px">Request sent</h3>${paras}
+      <img src="https://static.wixstatic.com/shapes/2ea7da_e7ae50786e6944968e41195b4c461b51.svg" alt="" width="92" height="105"><h3 class="h-xl" style="font-size:44px">Enquiry received</h3>${paras}
       <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn b-blue" href="${WHATSAPP}">Message on WhatsApp</a>${INLINE ? '<button type="button" class="btn b-ghost" data-restart>Send another request</button>' : '<button type="button" class="btn b-ghost" data-close>Close</button>'}</div></div>`;
     return;
   }
@@ -462,19 +462,20 @@ function renderBooking(s) {
   if (key !== renderedKey) {
     renderedKey = key;
     const progress = form.steps.length > 1
-      ? `<ol style="display:flex;gap:10px;padding:24px 32px 0;margin:0;list-style:none" aria-label="Progress">${form.steps.map((st, i) => `<li class="pg${i <= s.step ? " on" : ""}"${i === s.step ? ' aria-current="step"' : ""}><i></i><span class="hide-m">${esc(st.name || `Step ${i + 1}`)}</span></li>`).join("")}</ol>`
+      ? `<ol style="display:flex;gap:10px;padding:24px 32px 0;margin:0;list-style:none" class="bk-progress" aria-label="Progress">${form.steps.map((st, i) => `<li class="pg${i <= s.step ? " on" : ""}"${i === s.step ? ' aria-current="step"' : ""}><i></i><span>${esc(st.name || `Step ${i + 1}`)}</span></li>`).join("")}</ol>`
       : "";
-    body.innerHTML = `${progress}<div class="gm">
+    body.innerHTML = `${progress}<p class="bk-step-count" role="status">Step ${s.step + 1} of ${form.steps.length} — ${esc(step.name || "Your enquiry")}</p><div class="gm">
       <form id="bk-form" novalidate style="padding:32px;display:flex;flex-direction:column;gap:24px;min-height:440px">
         <div class="stp" style="display:flex;flex-direction:column;gap:22px">
           ${step.name ? `<h3 class="dsp" style="margin:0;font-size:30px;font-weight:800;text-transform:uppercase">${esc(step.name)}</h3>` : ""}
           ${fields.map((f) => fieldHtml(form, f, s)).join("")}
         </div>
         <p class="er" id="bk-form-error" role="alert" style="margin:0" hidden></p>
-        <div style="display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px">
+        <div class="bk-actions" style="display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px">
           ${s.step > 0 ? `<button type="button" class="btn b-ghost" data-back>${esc(form.previousText || "Back")}</button>` : INLINE ? "<span></span>" : '<button type="button" class="btn b-ghost" data-close>Cancel</button>'}
-          ${last ? `<button type="submit" class="btn b-coral" data-primary>${esc(form.submitText || "Send request")}</button>` : `<button type="submit" class="btn b-blue" data-primary>${esc(form.nextText || "Continue")} ${ARROW}</button>`}
+          ${last ? `<button type="submit" class="btn b-coral" data-primary>Request availability &amp; proposal</button>` : `<button type="submit" class="btn b-blue" data-primary>${esc(form.nextText || "Continue")} ${ARROW}</button>`}
         </div>
+        <div class="bk-next"><strong>What happens next?</strong><p>Giorgio will reply by email to confirm availability and discuss your personalised proposal. This is an enquiry. Your booking is confirmed separately.</p></div>
       </form>
       <aside class="rail" style="background:#0c0c10;border-left:1px solid rgb(255 255 255 / .08);padding:32px 28px;display:flex;flex-direction:column;gap:16px">
         <span style="font-size:13px;font-weight:600;color:var(--color-muted-foreground)">Booking notes</span>
@@ -540,7 +541,7 @@ function patchBooking(s, form, fields, last) {
   $("[data-summary]").innerHTML = rows.length
     ? rows.map(([k, v]) => `<div class="rail-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")
     : '<span style="font-size:14px;color:var(--color-subtle)">Your answers appear here as you go.</span>';
-  sub.textContent = [occ, date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? longDate(date) : ""].filter(Boolean).join(" · ") || "New booking request";
+  sub.textContent = [occ, date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? longDate(date) : ""].filter(Boolean).join(" · ") || "New enquiry";
 }
 
 body.addEventListener("click", (e) => {
