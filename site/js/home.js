@@ -823,3 +823,92 @@ function setupTestimonials(reviews) {
   hold("offscreen");
   show(0, false);
 }
+
+/* ─── Gallery page: photos from the "Gallery" CMS collection, category filters and a lightbox ─── */
+const glRoot = $("[data-gallery]");
+if (glRoot) {
+  Promise.all([import("/js/wix/items.js"), import("/js/wix/media.js")])
+    .then(([items, media]) => items.queryItems("Gallery", { sort: [{ field: "order", direction: "asc" }], limit: 100 }).then((page) => setupGallery(page.items, media)))
+    .catch(() => setupGallery([], null));
+}
+function setupGallery(rows, media) {
+  const grid = $(".gl-grid", glRoot), filters = $(".gl-filters", glRoot), empty = $(".gl-empty", glRoot), countEl = $("[data-gl-count]", glRoot);
+  const photos = media ? rows.filter((r) => r.image).map((r) => {
+    const ratio = Number(media.imgRatio(r.image)) || 0.75;
+    return { src: r.image, title: String(r.title || "").trim(), cat: String(r.category || "").trim(), ratio };
+  }) : [];
+  countEl.textContent = photos.length ? `${photos.length} photo${photos.length === 1 ? "" : "s"}` : "";
+  if (!photos.length) { grid.hidden = true; empty.hidden = false; return; }
+  const cats = [...new Set(photos.map((p) => p.cat).filter(Boolean))];
+  let active = "", shown = photos;
+  if (cats.length > 1) {
+    filters.hidden = false;
+    filters.innerHTML = ["", ...cats].map((c) => `<button type="button" class="chip${c ? "" : " on"}" data-gl-cat="${esc(c)}" aria-pressed="${c ? "false" : "true"}">${esc(c || "All")}</button>`).join("");
+  }
+  const BRAND = '<div class="gl-brand" aria-hidden="true" style="--d:70ms"><img src="https://static.wixstatic.com/shapes/2ea7da_9ba8172a49a844a2bff776434d32bdaa.svg" alt="" width="54" height="62"><span class="h-xl">You can just dance</span></div>';
+  function render() {
+    shown = active ? photos.filter((p) => p.cat === active) : photos;
+    const tiles = shown.map((p, n) => {
+      const h = (w) => Math.round(w * p.ratio);
+      const cap = p.cat || p.title ? `<span class="gl-cap">${p.cat ? `<span class="bdg live">${esc(p.cat)}</span>` : ""}${p.title ? `<span>${esc(p.title)}</span>` : ""}</span>` : "";
+      return `<button type="button" class="gl-tile" data-gl-open="${n}" style="--d:${Math.min(n, 8) * 70}ms" aria-label="${esc((p.title || "Photo") + ", view larger")}"><span class="gl-ph" style="aspect-ratio: 1 / ${p.ratio.toFixed(4)}"><img src="${esc(media.imgSrc(p.src, 720, h(720)))}" srcset="${esc(media.imgSrcSet(p.src, [480, 720, 1080], p.ratio))}" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 400px" alt="${esc(p.title)}" width="720" height="${h(720)}" loading="lazy"></span>${cap}</button>`;
+    });
+    if (!active) tiles.splice(Math.min(1, tiles.length), 0, BRAND);
+    grid.style.setProperty("--cols", String(Math.min(3, tiles.length)));
+    grid.innerHTML = tiles.join("");
+  }
+  render();
+  filters.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-gl-cat]");
+    if (!b) return;
+    active = b.dataset.glCat;
+    $$("[data-gl-cat]", filters).forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+    render();
+    countEl.textContent = `${shown.length} photo${shown.length === 1 ? "" : "s"}`;
+  });
+
+  const lb = $("#lightbox"), fig = $(".lb-fig", lb), img = $(".lb-img", lb), cap = $(".lb-cap", lb), num = $(".lb-count", lb);
+  let cur = 0, opener = null, sx = null;
+  function lbShow(n) {
+    cur = (n + shown.length) % shown.length;
+    const p = shown[cur];
+    img.src = media.imgSrc(p.src, 1800, Math.round(1800 * p.ratio));
+    img.alt = p.title;
+    img.style.aspectRatio = `1 / ${p.ratio.toFixed(4)}`;
+    cap.textContent = p.title;
+    num.textContent = `${cur + 1} / ${shown.length}`;
+    $$("[data-lb]", lb).forEach((b) => b.classList.toggle("off", shown.length < 2));
+    fig.classList.remove("in"); void fig.offsetWidth; fig.classList.add("in");
+  }
+  function lbOpen(n, from) {
+    opener = from;
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+    lbShow(n);
+    $(".lb-close", lb).focus();
+  }
+  function lbClose() {
+    lb.hidden = true;
+    document.body.style.overflow = "";
+    lenis?.start();
+    opener?.focus({ preventScroll: true });
+  }
+  grid.addEventListener("click", (e) => { const t = e.target.closest("[data-gl-open]"); if (t) lbOpen(Number(t.dataset.glOpen), t); });
+  lb.addEventListener("click", (e) => {
+    const nav = e.target.closest("[data-lb]");
+    if (nav) { lbShow(cur + Number(nav.dataset.lb)); return; }
+    if (e.target.closest("[data-lb-close]") || e.target === lb) lbClose();
+  });
+  lb.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); lbClose(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); if (shown.length > 1) lbShow(cur + (e.key === "ArrowRight" ? 1 : -1)); }
+    else if (e.key === "Tab") {
+      const f = $$("button:not(.off)", lb), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  lb.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+  lb.addEventListener("pointerup", (e) => { if (sx !== null && shown.length > 1 && Math.abs(e.clientX - sx) > 50) lbShow(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
+}
