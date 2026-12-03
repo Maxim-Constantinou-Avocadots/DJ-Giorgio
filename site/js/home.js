@@ -13,9 +13,9 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 
-/* ─── Sound: one engine, started only by a click ─────────────────────────────────────────── */
+/* ─── Sound: autoplay when allowed, with an explicit play/pause control ─────────────────── */
 const sound = (() => {
-  let ac, master, analyser, audioEl, noise, timer, nextTime = 0, stepIndex = 0, playing = false;
+  let ac, master, analyser, audioEl, noise, timer, pauseTimer, operation = 0, nextTime = 0, stepIndex = 0, playing = false;
   const listeners = new Set();
   const bins = new Uint8Array(32);
   const emit = () => listeners.forEach((fn) => fn(playing));
@@ -101,42 +101,111 @@ const sound = (() => {
       o.connect(f); o.start(t); o.stop(t + dur + 0.05);
     }
   }
+  async function start({ automatic = false } = {}) {
+    if (playing) return true;
+    const request = ++operation;
+    clearTimeout(pauseTimer);
+    try {
+      if (!ac) init();
+      if (!ac) return false;
+      // A suspended context on entry means the browser requires a real user gesture.
+      // Do not await resume() here: it can stay pending indefinitely until that gesture.
+      if (automatic && ac.state !== "running") return false;
+      const resume = ac.resume();
+      const media = audioEl ? audioEl.play() : Promise.resolve();
+      await Promise.all([resume, media]);
+      if (request !== operation || ac.state !== "running") return false;
+      master.gain.setTargetAtTime(0.5, ac.currentTime, 0.4);
+      if (!audioEl) {
+        nextTime = ac.currentTime + 0.06;
+        clearInterval(timer);
+        timer = setInterval(schedule, 25);
+      }
+      playing = true;
+      emit();
+      return true;
+    } catch {
+      if (request === operation) {
+        playing = false;
+        clearInterval(timer);
+        audioEl?.pause();
+        emit();
+      }
+      return false;
+    }
+  }
+  function pause() {
+    operation++;
+    playing = false;
+    clearInterval(timer);
+    clearTimeout(pauseTimer);
+    audioEl?.pause();
+    if (ac) {
+      master.gain.setTargetAtTime(0, ac.currentTime, 0.12);
+      pauseTimer = setTimeout(() => { if (!playing) ac.suspend().catch(() => {}); }, 500);
+    }
+    emit();
+  }
   return {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     get playing() { return playing; },
     levels() { if (!playing || !analyser) return null; analyser.getByteFrequencyData(bins); return bins; },
-    async toggle() {
-      try {
-        if (!ac) init();
-        if (!ac) return;
-        if (playing) {
-          playing = false;
-          master.gain.setTargetAtTime(0, ac.currentTime, 0.12);
-          clearInterval(timer);
-          setTimeout(() => { if (!playing) { audioEl?.pause(); ac.suspend(); } }, 500);
-        } else {
-          playing = true;
-          await ac.resume();
-          master.gain.setTargetAtTime(0.5, ac.currentTime, 0.4);
-          if (audioEl) await audioEl.play();
-          else { nextTime = ac.currentTime + 0.06; clearInterval(timer); timer = setInterval(schedule, 25); }
-        }
-      } catch { playing = false; }
-      emit();
-    },
+    start,
+    pause,
   };
 })();
 
-$$("[data-sound]").forEach((btn) => btn.addEventListener("click", () => sound.toggle()));
-sound.subscribe((on) => {
+// A visitor's pause choice survives navigation and reloads in this tab.
+const MUSIC_PREFERENCE = "giorgio-music-paused";
+let musicPaused = false;
+try { musicPaused = sessionStorage.getItem(MUSIC_PREFERENCE) === "true"; } catch {}
+function rememberMusicPause(paused) {
+  musicPaused = paused;
+  try { sessionStorage.setItem(MUSIC_PREFERENCE, String(paused)); } catch {}
+}
+function showSoundState(on) {
   $$("[data-sound]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(on));
-    if (!btn.hasAttribute("data-label")) btn.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
-    $(".eqi", btn)?.classList.toggle("on", on);
+    const label = on ? "Pause music" : "Play music";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    const icon = $(".eqi", btn);
+    if (icon) {
+      icon.classList.toggle("on", on);
+      icon.innerHTML = on
+        ? '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="12" rx="1"/><rect x="11" y="3" width="3" height="12" rx="1"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 3.5a.7.7 0 0 1 1.05-.6l8 5a.7.7 0 0 1 0 1.2l-8 5A.7.7 0 0 1 5 13.5z"/></svg>';
+    }
     const t = $("[data-sound-text]", btn);
-    if (t) t.textContent = on ? "Sound off" : "Tap for sound";
+    if (t) t.textContent = label;
   });
-});
+}
+function stopMusicUnlock() {
+  document.removeEventListener("click", unlockMusic);
+  document.removeEventListener("keydown", unlockMusic);
+}
+function unlockMusic(event) {
+  if (!event.isTrusted || musicPaused || event.target?.closest?.("[data-sound]")) return;
+  if (event.type === "keydown" && (event.repeat || !["Enter", " "].includes(event.key))) return;
+  void sound.start().then((started) => { if (started) stopMusicUnlock(); });
+}
+$$("[data-sound]").forEach((btn) => btn.addEventListener("click", () => {
+  stopMusicUnlock();
+  if (sound.playing) {
+    rememberMusicPause(true);
+    sound.pause();
+  } else {
+    rememberMusicPause(false);
+    void sound.start();
+  }
+}));
+sound.subscribe(showSoundState);
+showSoundState(false);
+if (!musicPaused) {
+  document.addEventListener("click", unlockMusic);
+  document.addEventListener("keydown", unlockMusic);
+  void sound.start({ automatic: true }).then((started) => { if (started) stopMusicUnlock(); });
+}
 
 /* ─── The logomark, exploded: hero and contact band ──────────────────────────────────────── */
 const MARK = [
