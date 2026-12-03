@@ -4,6 +4,7 @@
 
 const CALENDAR = "Calendar";
 const BOOKING_FORM_ID = "688add83-4008-4adb-bf4a-afd3c3d16a0c";
+const CONTACT_FORM_ID = "43c40f3d-8a6d-4050-ae02-ffcbbde20286";
 const WHATSAPP = "https://wa.me/35796552794";
 // To use the client's licensed track: upload it next to the pages (e.g. /audio/track.mp3) and set it here.
 const TRACK_URL = null;
@@ -108,13 +109,17 @@ const sound = (() => {
     try {
       if (!ac) init();
       if (!ac) return false;
-      // A suspended context on entry means the browser requires a real user gesture.
-      // Do not await resume() here: it can stay pending indefinitely until that gesture.
-      if (automatic && ac.state !== "running") return false;
+      // Always request playback, including when a new context starts suspended.
+      // Bound the autoplay wait because blocked resume() promises can remain pending.
       const resume = ac.resume();
       const media = audioEl ? audioEl.play() : Promise.resolve();
-      await Promise.all([resume, media]);
-      if (request !== operation || ac.state !== "running") return false;
+      const playback = Promise.all([resume, media]);
+      let deadline;
+      const started = automatic
+        ? await Promise.race([playback.then(() => true), new Promise((resolve) => { deadline = setTimeout(() => resolve(false), 750); })])
+        : (await playback, true);
+      clearTimeout(deadline);
+      if (!started || request !== operation || ac.state !== "running") return false;
       master.gain.setTargetAtTime(0.5, ac.currentTime, 0.4);
       if (!audioEl) {
         nextTime = ac.currentTime + 0.06;
@@ -181,8 +186,9 @@ function showSoundState(on) {
   });
 }
 function stopMusicUnlock() {
-  document.removeEventListener("click", unlockMusic);
-  document.removeEventListener("keydown", unlockMusic);
+  document.removeEventListener("click", unlockMusic, true);
+  document.removeEventListener("pointerup", unlockMusic, true);
+  document.removeEventListener("keydown", unlockMusic, true);
 }
 function unlockMusic(event) {
   if (!event.isTrusted || musicPaused || event.target?.closest?.("[data-sound]")) return;
@@ -202,8 +208,9 @@ $$("[data-sound]").forEach((btn) => btn.addEventListener("click", () => {
 sound.subscribe(showSoundState);
 showSoundState(false);
 if (!musicPaused) {
-  document.addEventListener("click", unlockMusic);
-  document.addEventListener("keydown", unlockMusic);
+  document.addEventListener("click", unlockMusic, true);
+  document.addEventListener("pointerup", unlockMusic, true);
+  document.addEventListener("keydown", unlockMusic, true);
   void sound.start({ automatic: true }).then((started) => { if (started) stopMusicUnlock(); });
 }
 
@@ -418,6 +425,7 @@ import("/js/wix/items.js")
 /* ─── Booking request: the Wix Form, rendered from its schema ─────────────────────────────── */
 const modal = $("#booking"), body = $("#bk-body"), sub = $("#bk-sub");
 const INLINE = !!modal && modal.hasAttribute("data-inline");
+const CONTACT = modal?.dataset.formKind === "contact";
 // A service page names its occasion on <main data-occasion>; its form starts with that choice made.
 const PAGE_OCC = $("main[data-occasion]")?.dataset.occasion || "";
 function scrollToForm() {
@@ -483,7 +491,55 @@ function fieldHtml(form, f, s) {
   return `<div class="fld">${lbl()}<input type="${type}" id="${id}" name="${esc(f.target)}" value="${esc(v ?? "")}" ${attrs} aria-describedby="err-${f.target}">${f.control === "date" ? '<span class="help" data-datenote></span>' : ""}${after}</div>`;
 }
 
+// Contact messages use a separate Wix form; the booking schema stays unchanged.
+function renderContact(s) {
+  if (s.outcome) {
+    renderedKey = "contact-outcome";
+    body.innerHTML = `<div role="status" class="contact-form-result"><h3 class="h-xl">Message sent</h3><p>Thanks for your message. Giorgio will reply by email.</p><button type="button" class="btn b-blue" data-restart>Send another message</button></div>`;
+    return;
+  }
+  if (!s.form) {
+    renderedKey = "contact-loading";
+    body.innerHTML = `<p role="${s.errors["@form"] ? "alert" : "status"}" class="contact-form-result">${s.errors["@form"] ? esc(s.errors["@form"]) : "Loading the contact form…"}</p>`;
+    return;
+  }
+  if (s.closed) {
+    body.innerHTML = `<p class="contact-form-result">The contact form is currently unavailable. Please email <a href="mailto:George.an@hotmail.com">George.an@hotmail.com</a> or message <a href="${WHATSAPP}">WhatsApp</a>.</p>`;
+    return;
+  }
+  const form = s.form, fields = form.fields;
+  const key = "contact|" + fields.map((f) => f.target).join(",");
+  if (key !== renderedKey) {
+    renderedKey = key;
+    body.innerHTML = `<form id="bk-form" class="contact-message-form" novalidate>
+      ${fields.map((f) => fieldHtml(form, f, s)).join("")}
+      <p class="er" id="bk-form-error" role="alert" hidden></p>
+      <div class="bk-actions"><button type="submit" class="btn b-blue" data-primary>Send message</button></div>
+      <p class="contact-form-note">Giorgio will reply to the email address you provide.</p>
+    </form>`;
+  }
+  const formEl = $("#bk-form");
+  for (const f of fields) {
+    const input = formEl.elements.namedItem(f.target);
+    if (input) {
+      if (document.activeElement !== input) input.value = String(s.values[f.target] ?? "");
+      input.required = f.required;
+      input.toggleAttribute("aria-invalid", !!s.errors[f.target]);
+    }
+    const error = $(`[data-err="${CSS.escape(f.target)}"]`, formEl);
+    if (error) error.textContent = s.errors[f.target] || "";
+  }
+  const error = $("#bk-form-error", formEl);
+  error.hidden = !s.errors["@form"];
+  error.textContent = s.errors["@form"] || "";
+  const primary = $("[data-primary]", formEl);
+  primary.disabled = s.loading;
+  primary.setAttribute("aria-busy", String(s.loading));
+  primary.textContent = s.loading ? "Sending…" : "Send message";
+}
+
 function renderBooking(s) {
+  if (CONTACT) { renderContact(s); return; }
   if (s.outcome) {
     if (s.outcome.url) { s.outcome.newTab ? window.open(s.outcome.url, "_blank", "noopener") : window.location.assign(s.outcome.url); return; }
     renderedKey = "outcome";
@@ -657,7 +713,7 @@ async function openBooking(date, presets, quiet) {
   try {
     if (!forms) forms = await import("/js/wix/form-store.js");
     if (unsub) unsub();
-    store = forms.createFormStore({ formId: BOOKING_FORM_ID });
+    store = forms.createFormStore({ formId: CONTACT ? CONTACT_FORM_ID : BOOKING_FORM_ID });
     renderedKey = "";
     pendingDate = date || null;
     pendingPresets = presets || null;
@@ -665,7 +721,7 @@ async function openBooking(date, presets, quiet) {
     renderBooking(store.getState());
     store.start();
   } catch {
-    body.innerHTML = `<p class="er" role="alert" style="padding:32px;margin:0">The booking form could not load. Please email <a href="mailto:George.an@hotmail.com">George.an@hotmail.com</a> or message <a href="${WHATSAPP}">WhatsApp</a>.</p>`;
+    body.innerHTML = `<p class="er" role="alert" style="padding:32px;margin:0">The ${CONTACT ? "contact" : "booking"} form could not load. Please email <a href="mailto:George.an@hotmail.com">George.an@hotmail.com</a> or message <a href="${WHATSAPP}">WhatsApp</a>.</p>`;
   }
   if (!quiet) setTimeout(() => $("button, input", modal)?.focus({ preventScroll: INLINE }), 60);
 }

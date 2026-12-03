@@ -927,3 +927,11 @@ main :is(h1, h2, h3, p), .fld, .fld input, .fld textarea, .fld select { min-widt
   #about dl { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #about dl > div:last-child { grid-column: 1 / -1; }
 }
+
+/* A short, single-step contact form, separate from event booking requests. */
+.contact-message-card { max-width: 760px; }
+.contact-message-form { display: flex; flex-direction: column; gap: 24px; padding: 32px; }
+.contact-message-form .bk-actions { display: flex; }
+.contact-form-note { margin: 0; font-size: 14px; line-height: 1.6; color: #a1a1aa; }
+.contact-form-result { padding: 32px; font-size: 16px; }
+.contact-form-result h3 { font-size: clamp(28px, 5vw, 40px); }
