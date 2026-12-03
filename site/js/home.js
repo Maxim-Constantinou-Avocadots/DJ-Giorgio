@@ -385,6 +385,11 @@ function fieldHtml(form, f, s) {
   if (f.control === "textarea") {
     return `<div class="fld">${lbl()}<textarea id="${id}" name="${esc(f.target)}" rows="4"${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ""}${f.validation.maxLength ? ` maxlength="${f.validation.maxLength}"` : ""}${f.readOnly ? " readonly" : ""} aria-describedby="err-${f.target}">${esc(v || "")}</textarea>${after}</div>`;
   }
+  if (f.control === "date") {
+    const minD = f.validation.minDate ? String(f.validation.minDate).slice(0, 10) : "", maxD = f.validation.maxDate ? String(f.validation.maxDate).slice(0, 10) : "";
+    const set = v && /^\d{4}-\d{2}-\d{2}/.test(String(v));
+    return `<div class="fld">${lbl()}<div class="dp" data-dp="${esc(f.target)}" data-min="${esc(minD)}" data-max="${esc(maxD)}"><button type="button" class="dp-btn${set ? " set" : ""}" id="${id}" aria-haspopup="dialog" aria-expanded="false" aria-describedby="err-${f.target}"${f.readOnly ? " disabled" : ""}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="12" rx="3"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg><span data-dp-text>${esc(set ? longDate(String(v).slice(0, 10)) : (f.placeholder || "Pick a date"))}</span></button><div class="dp-pop" role="dialog" aria-label="Choose a date" hidden></div></div><span class="help" data-datenote></span>${after}</div>`;
+  }
   const type = INPUT_TYPES[f.control] || (["text"].includes(f.control) ? "text" : null);
   if (!type) return `<div class="fld">${lbl("span")}<span class="help">This question can be answered by email or WhatsApp.</span></div>`;
   const val = f.validation, attrs = [
@@ -486,6 +491,16 @@ function patchBooking(s, form, fields, last) {
       if (input.value !== want) input.value = want;
     }
     if (input && input.toggleAttribute) input.toggleAttribute("aria-invalid", !!err);
+    if (f.control === "date") {
+      const dpEl = $(`[data-dp="${CSS.escape(f.target)}"]`, formEl);
+      const key = v ? String(v).slice(0, 10) : "";
+      const ok = /^\d{4}-\d{2}-\d{2}$/.test(key);
+      if (dpEl) {
+        $("[data-dp-text]", dpEl).textContent = ok ? longDate(key) : (f.placeholder || "Pick a date");
+        $(".dp-btn", dpEl).classList.toggle("set", ok);
+        $(".dp-btn", dpEl).toggleAttribute("aria-invalid", !!err);
+      }
+    }
     const errEl = $(`[data-err="${CSS.escape(f.target)}"]`, formEl);
     if (errEl) errEl.textContent = err;
   }
@@ -545,6 +560,7 @@ body.addEventListener("submit", (e) => {
 async function openBooking(date, presets) {
   modal.hidden = false;
   document.body.style.overflow = "hidden";
+  lenis?.stop();
   try {
     if (!forms) forms = await import("/js/wix/form-store.js");
     if (unsub) unsub();
@@ -563,6 +579,8 @@ async function openBooking(date, presets) {
 function closeBooking() {
   modal.hidden = true;
   document.body.style.overflow = "";
+  dpClose();
+  if (!document.documentElement.classList.contains("is-loading")) lenis?.start();
   if (unsub) { unsub(); unsub = null; }
   if (store) { store.stop(); store = null; }
 }
@@ -648,3 +666,83 @@ $$(".svx-tier").forEach((b) => b.addEventListener("click", () => setTier(b)));
 if ($(".svx-tier.on")) setTier($(".svx-tier.on"));
 $("[data-book-setup]")?.addEventListener("click", () => openBooking(null, [setupChoice]));
 $$("[data-book-occasion]").forEach((b) => b.addEventListener("click", () => openBooking(null, [b.dataset.bookOccasion])));
+
+/* ─── Booking form date field: branded picker in place of the browser's own ─────────────────── */
+const dpState = { el: null, y: 0, m: 0 };
+const ICON_PREV = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg>';
+const ICON_NEXT = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+function dpValue(dp) {
+  const st = store ? store.getState() : null, v = st && st.values[dp.dataset.dp] ? String(st.values[dp.dataset.dp]).slice(0, 10) : "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+}
+function dpRender() {
+  const dp = dpState.el;
+  if (!dp) return;
+  const sel = dpValue(dp), min = [todayKey, dp.dataset.min].filter(Boolean).sort().pop(), max = dp.dataset.max || "";
+  const { y, m } = dpState, lead = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate();
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += "<span></span>";
+  for (let d = 1; d <= dim; d++) {
+    const key = keyOf(y, m, d), e = cal.events[key], off = key < min || (max && key > max);
+    cells += `<button type="button" class="dp-day${e ? " taken" : ""}${key === sel ? " on" : ""}${key === todayKey ? " today" : ""}" data-dp-day="${key}" tabindex="-1"${off ? " disabled" : ""}${key === sel ? ' aria-pressed="true"' : ""} aria-label="${esc(longDate(key) + (e ? ", shows as booked" : ""))}">${d}</button>`;
+  }
+  const prevOff = keyOf(y, m, 0) < min, nextOff = max && keyOf(y, m + 1, 1) > max;
+  $(".dp-pop", dp).innerHTML = `<div class="dp-head"><span class="dp-month">${MONTHS[m]} <span>${y}</span></span><div class="dp-nav"><button type="button" class="ib" data-dp-nav="-1" aria-label="Previous month"${prevOff ? " disabled" : ""}>${ICON_PREV}</button><button type="button" class="ib" data-dp-nav="1" aria-label="Next month"${nextOff ? " disabled" : ""}>${ICON_NEXT}</button></div></div>
+    <div class="dp-dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+    <div class="dp-grid">${cells}</div>
+    <div class="dp-foot"><span><i class="dp-key"></i>Shows as booked, you can still ask</span>${sel ? '<button type="button" class="dp-clear" data-dp-clear>Clear</button>' : ""}</div>`;
+}
+function dpFocus() {
+  const dp = dpState.el;
+  if (dp) ($(".dp-day.on:not([disabled])", dp) || $(".dp-day.today:not([disabled])", dp) || $(".dp-day:not([disabled])", dp))?.focus();
+}
+function dpOpen(dp) {
+  dpClose();
+  const v = dpValue(dp), base = v ? parts(v) : [now.getFullYear(), now.getMonth() + 1];
+  dpState.el = dp; dpState.y = base[0]; dpState.m = base[1] - 1;
+  dpRender();
+  $(".dp-pop", dp).hidden = false;
+  $(".dp-btn", dp).setAttribute("aria-expanded", "true");
+  dpFocus();
+}
+function dpClose(focusButton) {
+  const dp = dpState.el;
+  dpState.el = null;
+  if (!dp || !dp.isConnected) return;
+  $(".dp-pop", dp).hidden = true;
+  $(".dp-btn", dp).setAttribute("aria-expanded", "false");
+  if (focusButton) $(".dp-btn", dp).focus();
+}
+body.addEventListener("click", (e) => {
+  const btn = e.target.closest(".dp-btn");
+  if (btn) { const dp = btn.closest("[data-dp]"); if (dpState.el === dp) dpClose(); else dpOpen(dp); return; }
+  const nav = e.target.closest("[data-dp-nav]");
+  if (nav && dpState.el) { const d = new Date(dpState.y, dpState.m + Number(nav.dataset.dpNav), 1); dpState.y = d.getFullYear(); dpState.m = d.getMonth(); dpRender(); return; }
+  const day = e.target.closest("[data-dp-day]");
+  if (day && dpState.el && store) { const t = dpState.el.dataset.dp; dpClose(true); store.setValue(t, day.dataset.dpDay); store.validate(t); return; }
+  if (e.target.closest("[data-dp-clear]") && dpState.el && store) { const t = dpState.el.dataset.dp; dpClose(true); store.setValue(t, ""); return; }
+  if (dpState.el && !e.target.closest("[data-dp]")) dpClose();
+});
+body.addEventListener("keydown", (e) => {
+  if (!dpState.el) return;
+  if (e.key === "Escape") { e.stopPropagation(); dpClose(true); return; }
+  const day = e.target.closest && e.target.closest("[data-dp-day]");
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (!day || !step) return;
+  e.preventDefault();
+  const [y, m, d] = parts(day.dataset.dpDay), n = new Date(y, m - 1, d + step);
+  if (n.getFullYear() !== dpState.y || n.getMonth() !== dpState.m) { dpState.y = n.getFullYear(); dpState.m = n.getMonth(); dpRender(); }
+  const target = $(`[data-dp-day="${keyOf(n.getFullYear(), n.getMonth(), n.getDate())}"]:not([disabled])`, dpState.el);
+  if (target) target.focus(); else dpFocus();
+});
+
+/* ─── Smooth scrolling (Lenis, loaded from the page head; off for reduced motion) ──────────── */
+let lenis = null;
+if (window.Lenis && !reduceMotion) {
+  lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 0.9, autoRaf: true, anchors: true, allowNestedScroll: true });
+  const root = document.documentElement;
+  if (root.classList.contains("is-loading")) {
+    lenis.stop();
+    new MutationObserver((_, obs) => { if (!root.classList.contains("is-loading")) { obs.disconnect(); if (modal.hidden) lenis.start(); } }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  }
+}
