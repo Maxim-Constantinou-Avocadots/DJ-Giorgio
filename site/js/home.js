@@ -239,7 +239,7 @@ function renderCalendar() {
   for (let i = 0; i < lead; i++) html += "<span></span>";
   for (let d = 1; d <= dim; d++) {
     const key = keyOf(cal.y, cal.m, d), e = cal.events[key], past = key < todayKey;
-    const cls = `day ${e ? (e.priv ? "private" : "booked") : "open"}${past ? " past" : ""}${key === todayKey ? " today" : ""}${cal.sel === key ? " sel" : ""}`;
+    const cls = `day ${e ? (e.priv ? "private" : "booked") : "open"}${past ? " past" : ""}${key === todayKey ? " today" : ""}${cal.sel === key ? " sel" : ""}${cal.pick === key ? " pick" : ""}`;
     const label = `${longDate(key)}${e ? (e.priv ? ", private booking" : `, booked: ${e.title}${e.city ? ` in ${e.city}` : ""}`) : past ? "" : ", open, request this date"}`;
     html += `<button type="button" class="${cls}" data-day="${key}"${past ? " disabled" : ""} aria-label="${esc(label)}"><span class="n" style="font-size:20px;font-weight:700;line-height:1">${d}</span><span class="ct">${esc(e ? (e.priv ? "Private" : e.city) : "")}</span>${!e && !past ? '<span class="rq" aria-hidden="true">+</span>' : ""}</button>`;
   }
@@ -349,6 +349,15 @@ import("/js/wix/items.js")
 /* ─── Booking request: the Wix Form, rendered from its schema ─────────────────────────────── */
 const modal = $("#booking"), body = $("#bk-body"), sub = $("#bk-sub");
 const INLINE = !!modal && modal.hasAttribute("data-inline");
+// A service page names its occasion on <main data-occasion>; its form starts with that choice made.
+const PAGE_OCC = $("main[data-occasion]")?.dataset.occasion || "";
+function scrollToForm() {
+  if (!modal) return;
+  const r = modal.getBoundingClientRect();
+  if (r.top > 70 && r.top < innerHeight * 0.5) return;
+  if (lenis) lenis.scrollTo(modal, { offset: -100 });
+  else modal.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+}
 let forms = null, store = null, unsub = null, pendingDate = null, pendingPresets = null, renderedKey = "";
 
 const TIPS = [
@@ -518,6 +527,9 @@ function patchBooking(s, form, fields, last) {
   const date = df ? String(s.values[df.target] || "").slice(0, 10) : "";
   const occ = choice ? display(choice, s.values[choice.target]) : "";
   const booked = date && cal.events[date];
+  // The calendar shows the date that is in the form.
+  const picked = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+  if (picked !== (cal.pick || null)) { cal.pick = picked; renderCalendar(); }
   $("[data-note-date]").textContent = !date
     ? "Pick any date. Open dates on the calendar are the quickest to confirm."
     : booked ? `${longDate(date)} shows as booked. Send the request anyway and Giorgio will let you know.` : `${longDate(date)} is open on the calendar.`;
@@ -561,6 +573,16 @@ body.addEventListener("submit", (e) => {
 
 async function openBooking(date, presets, quiet) {
   modal.hidden = false;
+  if (INLINE && !quiet) scrollToForm();
+  // An inline form already in progress keeps its answers: a picked date or setup is added to it.
+  const live = INLINE && store ? store.getState() : null;
+  if (live && live.form && !live.outcome) {
+    const df = date && live.form.fields.find((f) => f.control === "date");
+    if (df) store.setValue(df.target, date);
+    if (presets && presets.length) { pendingPresets = presets; renderBooking(store.getState()); }
+    return;
+  }
+  if (PAGE_OCC) presets = [PAGE_OCC].concat(presets || []);
   if (!INLINE) { document.body.style.overflow = "hidden"; lenis?.stop(); }
   try {
     if (!forms) forms = await import("/js/wix/form-store.js");
@@ -585,12 +607,13 @@ function closeBooking() {
   if (!document.documentElement.classList.contains("is-loading")) lenis?.start();
   if (unsub) { unsub(); unsub = null; }
   if (store) { store.stop(); store = null; }
+  if (cal.pick) { cal.pick = null; renderCalendar(); }
 }
 modal.addEventListener("click", (e) => { if (e.target.closest("[data-restart]")) { openBooking(null); return; } if (e.target === modal || e.target.closest("[data-close]")) closeBooking(); });
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeBooking(); });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-book]");
-  if (b && !b.closest("#booking")) { e.preventDefault(); openBooking(null); }
+  if (b && !b.closest("#booking")) { e.preventDefault(); if (INLINE) scrollToForm(); else openBooking(null); }
 });
 
 /* ─── Services: stacked cards, scrolling band, live bars, setup builder ──────────────────────── */
@@ -770,6 +793,9 @@ if (tmSection) {
       const reviews = page.items
         .map((it) => ({ quote: String(it.quote || "").trim(), name: String(it.name || "").trim(), type: String(it.eventType || "").trim(), date: typeof it.eventDate === "string" ? it.eventDate.slice(0, 10) : "" }))
         .filter((r) => r.quote);
+      // A service page lists reviews for its own kind of event first.
+      const match = tmSection.dataset.tmMatch ? new RegExp(tmSection.dataset.tmMatch, "i") : null;
+      if (match) reviews.sort((a, b) => Number(match.test(b.type)) - Number(match.test(a.type)));
       if (reviews.length) setupTestimonials(reviews);
     })
     .catch(() => {});
@@ -978,4 +1004,15 @@ if (svChapters.length) {
   addEventListener("scroll", () => { if (!svTick) { svTick = true; requestAnimationFrame(svPaint); } }, { passive: true });
   addEventListener("resize", svPaint);
   svPaint();
+}
+
+/* ─── Service pages: a "Check your date" bar on phones, hidden at the top and once the form is in view ─── */
+const spBar = $("[data-sp-bar]");
+if (spBar && "IntersectionObserver" in window) {
+  const seen = new Map();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((x) => seen.set(x.target, x.isIntersecting));
+    spBar.classList.toggle("show", ![...seen.values()].some(Boolean));
+  });
+  [$(".sp-hero"), $("#book"), $(".sv-close")].filter(Boolean).forEach((el) => io.observe(el));
 }
