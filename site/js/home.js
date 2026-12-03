@@ -948,3 +948,34 @@ if (counters.length && !reduceMotion && "IntersectionObserver" in window) {
   }), { threshold: 0.6 });
   counters.forEach((el) => cio.observe(el));
 }
+
+/* ─── Services page: each chapter's level meter fills as you read it; the jump bar follows ─── */
+const svChapters = $$("[data-sv-ch]");
+if (svChapters.length) {
+  const SVM = [.42, .7, .3, .55, .86, .48, 1, .62, .36, .78, .52, .92, .4, .66];
+  const svMeters = svChapters.map((ch) => {
+    const m = $("[data-sv-meter]", ch);
+    m.innerHTML = SVM.map((h, i) => `<i class="${i % 4 === 3 ? "c" : ""}" style="--h:${h}"></i>`).join("");
+    return $$("i", m);
+  });
+  const pill = $(".sv-pill"), links = $$("[data-sv-link]");
+  let svTick = false;
+  const svPaint = () => {
+    svTick = false;
+    const vh = innerHeight;
+    let current = -1;
+    svChapters.forEach((ch, n) => {
+      const r = ch.getBoundingClientRect();
+      if (r.top < vh * 0.45 && r.bottom > vh * 0.45) current = n;
+      const p = reduceMotion ? 1 : Math.min(1, Math.max(0, (vh * 0.75 - r.top) / (r.height * 0.7)));
+      const lit = Math.round(p * SVM.length);
+      svMeters[n].forEach((bar, i) => bar.classList.toggle("lit", i < lit));
+    });
+    const first = svChapters[0].getBoundingClientRect(), last = svChapters[svChapters.length - 1].getBoundingClientRect();
+    pill?.classList.toggle("show", first.top < vh * 0.5 && last.bottom > vh * 0.3);
+    links.forEach((a, n) => { const on = n === current; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  };
+  addEventListener("scroll", () => { if (!svTick) { svTick = true; requestAnimationFrame(svPaint); } }, { passive: true });
+  addEventListener("resize", svPaint);
+  svPaint();
+}
