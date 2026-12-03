@@ -133,48 +133,70 @@
     </div>
   </section>
 
-  <!-- Services -->
-  <section id="services" style="background: var(--color-primary); padding: 150px 0 120px">
+  <!-- Services: stacked cards that pile up on scroll, live logo bars, setup builder -->
+  <section id="services" class="svx" style="background: var(--color-primary); padding: 150px 0 140px; overflow: clip">
     <div class="wrap">
-      <div data-rv style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 64px">
+      <div data-rv style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 40px">
         <div style="display: flex; flex-direction: column; gap: 24px; max-width: 760px">
           <span class="lbl lbl-w">Services</span>
           <h2 class="h-xl" style="font-size: clamp(40px, 5vw, 72px); line-height: .98">Weddings, celebrations and corporate events</h2>
         </div>
         <p style="margin: 0; max-width: 380px; font-size: 17px">DJ services are available on their own, or together with professional sound and lighting solutions.</p>
       </div>
-      <div class="g3">
-        <div data-rv style="display: flex"><a class="svc" href="#calendar">
-          <div class="bars" aria-hidden="true"><i style="height: 20px"></i><i style="height: 44px"></i><i class="c" style="height: 26px"></i><i style="height: 32px"></i><i style="height: 16px"></i></div>
-          <h3 class="dsp" style="margin: 0; font-size: 32px; line-height: 1.05; font-weight: 700">Weddings &amp; Destination Weddings</h3>
-          <p style="margin: 0; font-size: 17px; color: #d4d4d8">Your wedding deserves a soundtrack as unique as your story.</p>
-          <ul class="svc-list"><li>Personalised music planning and consultation</li><li>Music tailored to your taste, guests and event atmosphere</li><li>Based in Cyprus, available for destination weddings</li></ul>
-          <span class="svc-cta">Check availability <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-        </a></div>
-        <div data-rv style="display: flex; transition-delay: .1s"><a class="svc" href="#calendar">
-          <div class="bars" aria-hidden="true"><i style="height: 30px"></i><i style="height: 18px"></i><i class="c" style="height: 40px"></i><i style="height: 24px"></i><i style="height: 36px"></i></div>
-          <h3 class="dsp" style="margin: 0; font-size: 32px; line-height: 1.05; font-weight: 700">Private Parties</h3>
-          <p style="margin: 0; font-size: 17px; color: #d4d4d8">Every celebration deserves great music and the right atmosphere.</p>
-          <ul class="svc-list"><li>Birthdays, anniversaries and exclusive private parties</li><li>A sophisticated atmosphere or a high-energy party</li><li>Music selection tailored to your event</li></ul>
-          <span class="svc-cta">Check availability <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-        </a></div>
-        <div data-rv style="display: flex; transition-delay: .2s"><a class="svc" href="#calendar">
-          <div class="bars" aria-hidden="true"><i style="height: 14px"></i><i style="height: 34px"></i><i class="c" style="height: 22px"></i><i style="height: 44px"></i><i style="height: 26px"></i></div>
-          <h3 class="dsp" style="margin: 0; font-size: 32px; line-height: 1.05; font-weight: 700">Corporate &amp; Special Events</h3>
-          <p style="margin: 0; font-size: 17px; color: #d4d4d8">Professional entertainment with the right balance of style, atmosphere and energy.</p>
-          <ul class="svc-list"><li>Corporate functions, company celebrations and brand events</li><li>From refined background music to energetic celebrations</li><li>Delivered with professionalism and attention to detail</li></ul>
-          <span class="svc-cta">Check availability <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-        </a></div>
+    </div>
+    <div class="svx-band" aria-hidden="true"><div class="svx-band-in" data-scroll-x>Weddings <i></i> Private parties <i></i> Corporate events <i></i> Destination weddings <i></i> Weddings <i></i> Private parties <i></i> Corporate events <i></i></div></div>
+    <div class="wrap">
+      <div class="svx-stack">
+        <article class="svx-card svx-dark" data-rv style="--i: 0">
+          <div class="svx-in">
+            <div class="svx-body">
+              <div class="svx-top"><span class="svx-num">01</span><span>Weddings</span></div>
+              <h3 class="svx-title">Weddings &amp; Destination Weddings</h3>
+              <p class="svx-lead">Your wedding deserves a soundtrack as unique as your story.</p>
+              <ul class="svc-list"><li>Personalised music planning and consultation</li><li>Music tailored to your taste, guests and event atmosphere</li><li>Based in Cyprus, available for destination weddings</li></ul>
+              <div class="svx-cta"><button type="button" class="btn b-blue" data-book-occasion="Wedding">Request your date <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button><a class="svx-link" href="#calendar">See the calendar</a></div>
+            </div>
+            <div class="svx-viz" data-viz aria-hidden="true"></div>
+          </div>
+        </article>
+        <article class="svx-card svx-light" data-rv style="--i: 1">
+          <div class="svx-in">
+            <div class="svx-body">
+              <div class="svx-top"><span class="svx-num">02</span><span>Private parties</span></div>
+              <h3 class="svx-title">Private Parties</h3>
+              <p class="svx-lead">Every celebration deserves great music and the right atmosphere.</p>
+              <ul class="svc-list"><li>Birthdays, anniversaries and exclusive private parties</li><li>A sophisticated atmosphere or a high-energy party</li><li>Music selection tailored to your event</li></ul>
+              <div class="svx-cta"><button type="button" class="btn b-black" data-book-occasion="Private party">Request your date <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button><a class="svx-link" href="#calendar">See the calendar</a></div>
+            </div>
+            <div class="svx-viz" data-viz aria-hidden="true"></div>
+          </div>
+        </article>
+        <article class="svx-card svx-dark" data-rv style="--i: 2">
+          <div class="svx-in">
+            <div class="svx-body">
+              <div class="svx-top"><span class="svx-num">03</span><span>Corporate</span></div>
+              <h3 class="svx-title">Corporate &amp; Special Events</h3>
+              <p class="svx-lead">Professional entertainment with the right balance of style, atmosphere and energy.</p>
+              <ul class="svc-list"><li>Corporate functions, company celebrations and brand events</li><li>From refined background music to energetic celebrations</li><li>Delivered with professionalism and attention to detail</li></ul>
+              <div class="svx-cta"><button type="button" class="btn b-blue" data-book-occasion="Corporate or brand event">Request your date <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button><a class="svx-link" href="#calendar">See the calendar</a></div>
+            </div>
+            <div class="svx-viz" data-viz aria-hidden="true"></div>
+          </div>
+        </article>
       </div>
-      <div data-rv style="margin-top: 20px; background: #000; border-radius: 28px; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap">
-        <span class="dsp" style="font-size: 22px; font-weight: 600">Build your setup</span>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
-          <span class="bdg live" style="font-size: 14px; padding: 10px 16px">DJ performance</span><span class="mut">+</span>
-          <span class="bdg priv" style="font-size: 14px; padding: 10px 16px">Professional sound</span><span class="mut">+</span>
-          <span class="bdg priv" style="font-size: 14px; padding: 10px 16px">Lighting</span><span class="mut">+</span>
-          <span class="bdg priv" style="font-size: 14px; padding: 10px 16px">Optional extras</span>
+
+      <div class="svx-build" data-rv>
+        <div class="svx-build-copy">
+          <span class="dsp" style="font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: -.03em; line-height: 1">Build your setup</span>
+          <span style="font-size: 15px; color: #d4d4d8">Every booking starts with the DJ. Add professional sound and lighting when the venue needs it. Extras on request.</span>
         </div>
-        <span class="mut" style="font-size: 14px">Sound, lighting and extras available upon request</span>
+        <div class="svx-tiers" role="radiogroup" aria-label="Your setup">
+          <button type="button" role="radio" class="svx-tier on" aria-checked="true" data-tier="DJ only" data-level="1">DJ performance</button>
+          <button type="button" role="radio" class="svx-tier" aria-checked="false" data-tier="DJ + sound" data-level="2">+ Professional sound</button>
+          <button type="button" role="radio" class="svx-tier" aria-checked="false" data-tier="DJ + sound &amp; lighting" data-level="3">+ Sound &amp; lighting</button>
+        </div>
+        <div class="svx-meter" data-meter aria-hidden="true"></div>
+        <button type="button" class="btn b-white" data-book-setup>Request this setup <svg class="ar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
       </div>
     </div>
   </section>

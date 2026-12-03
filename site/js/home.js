@@ -347,7 +347,7 @@ import("/js/wix/items.js")
 
 /* ─── Booking request: the Wix Form, rendered from its schema ─────────────────────────────── */
 const modal = $("#booking"), body = $("#bk-body"), sub = $("#bk-sub");
-let forms = null, store = null, unsub = null, pendingDate = null, renderedKey = "";
+let forms = null, store = null, unsub = null, pendingDate = null, pendingPresets = null, renderedKey = "";
 
 const TIPS = [
   [/destination/i, "Destination weddings: add the country and venue so the proposal can include travel."],
@@ -420,6 +420,17 @@ function renderBooking(s) {
     const df = form.fields.find((f) => f.control === "date");
     const d = pendingDate; pendingDate = null;
     if (df) { store.setValue(df.target, d); return; }
+  }
+  if (pendingPresets) {
+    const wanted = pendingPresets.map((p) => p.toLowerCase());
+    pendingPresets = null;
+    const sets = {};
+    for (const f of form.fields) {
+      const c = f.choices.find((ch) => wanted.includes(String(ch.label).toLowerCase()));
+      if (c) sets[f.target] = f.control === "checkboxGroup" || f.control === "tags" ? [c.value] : c.value;
+    }
+    const keys = Object.keys(sets);
+    if (keys.length) { keys.forEach((k) => store.setValue(k, sets[k])); return; }
   }
   if (s.closed) {
     renderedKey = "closed";
@@ -531,7 +542,7 @@ body.addEventListener("submit", (e) => {
   if (s.form && s.step < s.form.steps.length - 1) store.next(e); else store.submit(e);
 });
 
-async function openBooking(date) {
+async function openBooking(date, presets) {
   modal.hidden = false;
   document.body.style.overflow = "hidden";
   try {
@@ -540,6 +551,7 @@ async function openBooking(date) {
     store = forms.createFormStore({ formId: BOOKING_FORM_ID });
     renderedKey = "";
     pendingDate = date || null;
+    pendingPresets = presets || null;
     unsub = store.subscribe(renderBooking);
     renderBooking(store.getState());
     store.start();
@@ -560,3 +572,79 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-book]");
   if (b && !b.closest("#booking")) { e.preventDefault(); openBooking(null); }
 });
+
+/* ─── Services: stacked cards, scrolling band, live bars, setup builder ──────────────────────── */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const VIZ = [[22, .5], [8, .34, 1], [22, .78], [22, .42], [8, .6, 1], [22, 1], [22, .64], [8, .28, 1], [22, .86], [22, .48], [8, .7, 1], [22, .38]];
+const svxCards = $$(".svx-card");
+const vizzes = $$("[data-viz]").map((el, n) => {
+  el.innerHTML = VIZ.map(([w, h, thin]) => `<span class="svx-bar${thin ? " thin" : ""}" style="width:${w}px;--h:${h}"><i></i></span>`).join("");
+  return { el, n, bars: $$(".svx-bar i", el), cur: VIZ.map(() => 1), px: null, on: false };
+});
+vizzes.forEach((v) => {
+  const card = v.el.closest(".svx-card");
+  card.addEventListener("pointermove", (e) => { const r = v.el.getBoundingClientRect(); v.px = (e.clientX - r.left) / r.width; });
+  card.addEventListener("pointerleave", () => { v.px = null; });
+});
+if ("IntersectionObserver" in window) {
+  const vio = new IntersectionObserver((es) => es.forEach((x) => { const v = vizzes.find((z) => z.el === x.target); if (v) v.on = x.isIntersecting; }));
+  vizzes.forEach((v) => vio.observe(v.el));
+} else vizzes.forEach((v) => (v.on = true));
+
+const band = $("[data-scroll-x]"), svxSection = $("#services");
+let svxTick = false;
+function svxScroll() {
+  svxTick = false;
+  if (band) {
+    const r = svxSection.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+    band.style.transform = `translate3d(${(-p * Math.max(0, band.scrollWidth - innerWidth * 0.6)).toFixed(1)}px,0,0)`;
+  }
+  svxCards.forEach((card, i) => {
+    const inner = $(".svx-in", card), next = svxCards[i + 1];
+    let p = 0;
+    if (next && getComputedStyle(card).position === "sticky") {
+      const gap = next.getBoundingClientRect().top - card.getBoundingClientRect().top;
+      p = Math.min(1, Math.max(0, 1 - gap / inner.offsetHeight));
+    }
+    inner.style.setProperty("--p", p.toFixed(3));
+    inner.style.setProperty("--sc", (1 - p * 0.06).toFixed(4));
+  });
+}
+if (!reduceMotion) {
+  addEventListener("scroll", () => { if (!svxTick) { svxTick = true; requestAnimationFrame(svxScroll); } }, { passive: true });
+  addEventListener("resize", svxScroll);
+  svxScroll();
+  const vizLoop = (t) => {
+    const lv = sound.levels();
+    for (const v of vizzes) {
+      if (!v.on) continue;
+      v.bars.forEach((bar, i) => {
+        const x = (i + 0.5) / v.bars.length;
+        let s = 0.82 + Math.sin(t / 520 + i * 0.9 + v.n * 2) * 0.12;
+        if (v.px !== null) s += Math.exp(-Math.pow((x - v.px) * 5, 2)) * 0.55;
+        if (lv) s += (lv[(i * 2 + v.n * 3 + 1) % 22] / 255) * 0.6 - 0.15;
+        v.cur[i] += (s - v.cur[i]) * 0.2;
+        bar.style.setProperty("--s", v.cur[i].toFixed(3));
+      });
+    }
+    requestAnimationFrame(vizLoop);
+  };
+  requestAnimationFrame(vizLoop);
+}
+
+// Setup builder: the three steps are the form's own "What would you like to book?" choices.
+const meter = $("[data-meter]");
+const METER = [.35, .5, .3, .62, .45, .78, .55, .9, .7, 1, .6, .82];
+if (meter) meter.innerHTML = METER.map((h, i) => `<i class="${i % 4 === 2 ? "c" : ""}" style="height:${h * 100}%"></i>`).join("");
+let setupChoice = "DJ only";
+function setTier(btn) {
+  setupChoice = btn.dataset.tier;
+  $$(".svx-tier").forEach((b) => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+  const lit = Math.round((+btn.dataset.level / 3) * METER.length);
+  $$("i", meter).forEach((bar, i) => { bar.classList.toggle("lit", i < lit); bar.style.transform = i < lit ? "scaleY(1)" : "scaleY(.55)"; });
+}
+$$(".svx-tier").forEach((b) => b.addEventListener("click", () => setTier(b)));
+if ($(".svx-tier.on")) setTier($(".svx-tier.on"));
+$("[data-book-setup]")?.addEventListener("click", () => openBooking(null, [setupChoice]));
+$$("[data-book-occasion]").forEach((b) => b.addEventListener("click", () => openBooking(null, [b.dataset.bookOccasion])));
