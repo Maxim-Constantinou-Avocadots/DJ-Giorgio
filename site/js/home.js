@@ -760,3 +760,66 @@ $$("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
   setTimeout(() => { btn.textContent = label; }, 1600);
 }));
 if (INLINE) openBooking(null, null, true);
+
+/* ─── Testimonials: from the "Testimonials" CMS collection; the section stays hidden until it has reviews ─── */
+const tmSection = $("#testimonials");
+if (tmSection) {
+  import("/js/wix/items.js")
+    .then((mod) => mod.queryItems("Testimonials", { sort: [{ field: "order", direction: "asc" }], limit: 20 }))
+    .then((page) => {
+      const reviews = page.items
+        .map((it) => ({ quote: String(it.quote || "").trim(), name: String(it.name || "").trim(), type: String(it.eventType || "").trim(), date: typeof it.eventDate === "string" ? it.eventDate.slice(0, 10) : "" }))
+        .filter((r) => r.quote);
+      if (reviews.length) setupTestimonials(reviews);
+    })
+    .catch(() => {});
+}
+function setupTestimonials(reviews) {
+  tmSection.hidden = false;
+  const slides = $(".tm-slides", tmSection), dots = $(".tm-dots", tmSection), count = $(".tm-count", tmSection);
+  const DUR = 8000, many = reviews.length > 1, holds = new Set();
+  let i = 0, timer = 0, started = 0, remain = DUR;
+  tmSection.style.setProperty("--tm-dur", DUR + "ms");
+  dots.innerHTML = reviews.map((r, n) => `<button type="button" class="tm-dot" role="tab" data-tm-go="${n}" aria-label="${esc(`Review ${n + 1} of ${reviews.length}${r.name ? ", " + r.name : ""}`)}"><i></i></button>`).join("");
+  if (!many) { $(".tm-nav", tmSection).hidden = true; dots.hidden = true; count.hidden = true; }
+  const schedule = (ms) => {
+    clearTimeout(timer);
+    started = performance.now(); remain = ms;
+    if (many && !reduceMotion && !holds.size) timer = setTimeout(() => show(i + 1, false), ms);
+  };
+  function show(n, byUser) {
+    i = (n + reviews.length) % reviews.length;
+    const r = reviews[i];
+    const words = r.quote.split(/\s+/).map((w, k) => `<span class="w"><span style="animation-delay:${Math.min(k * 22, 900)}ms">${esc(w)}</span></span>`).join(" ");
+    const size = r.quote.length > 320 ? " s" : r.quote.length > 180 ? " m" : "";
+    let when = "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.date)) { const [y, m] = parts(r.date); when = `${MONTHS[m - 1]} ${y}`; }
+    slides.setAttribute("aria-live", byUser ? "polite" : "off");
+    slides.innerHTML = `<figure class="tm-slide${size}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${reviews.length}"><blockquote><p>${words}</p></blockquote><figcaption>${r.name ? `<span class="tm-name">${esc(r.name)}</span>` : ""}${r.type ? `<span class="bdg live">${esc(r.type)}</span>` : ""}${when ? `<span class="tm-date">${when}</span>` : ""}</figcaption></figure>`;
+    $$(".tm-dot", dots).forEach((b, k) => {
+      const on = k === i;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", String(on));
+      const bar = $("i", b);
+      bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+    });
+    count.textContent = `${String(i + 1).padStart(2, "0")} / ${String(reviews.length).padStart(2, "0")}`;
+    schedule(DUR);
+  }
+  const hold = (why) => { if (holds.has(why)) return; holds.add(why); tmSection.classList.add("paused"); clearTimeout(timer); remain = Math.max(400, remain - (performance.now() - started)); };
+  const release = (why) => { if (!holds.delete(why) || holds.size) return; tmSection.classList.remove("paused"); schedule(remain); };
+  $$("[data-tm]", tmSection).forEach((b) => b.addEventListener("click", () => show(i + Number(b.dataset.tm), true)));
+  dots.addEventListener("click", (e) => { const b = e.target.closest("[data-tm-go]"); if (b) show(Number(b.dataset.tmGo), true); });
+  const stage = $(".tm-stage", tmSection);
+  stage.addEventListener("pointerenter", () => hold("hover"));
+  stage.addEventListener("pointerleave", () => release("hover"));
+  tmSection.addEventListener("focusin", () => hold("focus"));
+  tmSection.addEventListener("focusout", (e) => { if (!tmSection.contains(e.relatedTarget)) release("focus"); });
+  tmSection.addEventListener("keydown", (e) => { if (many && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.closest("input, textarea")) { e.preventDefault(); show(i + (e.key === "ArrowRight" ? 1 : -1), true); } });
+  let sx = null;
+  stage.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+  stage.addEventListener("pointerup", (e) => { if (sx !== null && many && Math.abs(e.clientX - sx) > 50) show(i + (e.clientX < sx ? 1 : -1), true); sx = null; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(([x]) => (x.isIntersecting ? release("offscreen") : hold("offscreen")), { threshold: 0.3 }).observe(stage);
+  hold("offscreen");
+  show(0, false);
+}

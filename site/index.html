@@ -267,6 +267,30 @@
     </div>
   </section>
 
+  <!-- Testimonials: read from the "Testimonials" CMS collection; the section stays hidden until it has reviews -->
+  <section id="testimonials" class="tm" aria-labelledby="tm-title" hidden>
+    <div class="wrap">
+      <div class="tm-head" data-rv>
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <span class="lbl">Testimonials</span>
+          <h2 class="h-xl" id="tm-title" style="font-size: clamp(44px, 6.4vw, 104px)">In their words</h2>
+        </div>
+        <div class="tm-nav">
+          <button type="button" class="ib" data-tm="-1" aria-label="Previous review"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
+          <button type="button" class="ib" data-tm="1" aria-label="Next review"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+        </div>
+      </div>
+      <div class="tm-stage" data-rv aria-roledescription="carousel" aria-label="Client reviews">
+        <div class="tm-mark" aria-hidden="true"><span><i></i><i class="c"></i></span><span><i></i><i class="c"></i></span></div>
+        <div class="tm-slides" aria-live="off"></div>
+        <div class="tm-side">
+          <span class="tm-count" aria-hidden="true">01 / 01</span>
+          <div class="tm-dots" role="tablist" aria-label="Choose a review"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Contact -->
   <section id="contact" style="position: relative; overflow: hidden; background: var(--color-primary); padding: 170px 0">
     <div class="heq blk" data-eq aria-hidden="true" style="right: -120px; opacity: .9"></div>
