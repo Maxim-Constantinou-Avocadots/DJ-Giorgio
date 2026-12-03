@@ -155,7 +155,7 @@ $$("[data-eq]").forEach((box) => {
   const host = box.closest("section");
   // Scale the graphic so it fits the hero: its height, and beside the headline on wide screens.
   const fit = () => {
-    const w = host.offsetWidth, byWidth = w > 1000 ? (w * 0.46) / 711 : 1;
+    const w = host.offsetWidth, inner = Math.min(w, 1280) - 80, byWidth = w > 1000 ? (inner * 0.38) / 711 : 1;
     box.style.setProperty("--hs", Math.min(1, (host.offsetHeight * 0.88) / 810, byWidth).toFixed(3));
   };
   fit();
