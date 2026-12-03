@@ -586,3 +586,7 @@ a.ct-v:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
   .ab-photo { border-radius: 24px; }
   .ab-badge { max-width: 260px; padding: 32px; }
 }
+
+/* Outline type: Inter Tight 800 with its overlapping contours merged (SIL OFL, see /fonts/OFL-inter-tight.txt), so strokes draw only the letter edges */
+@font-face { font-family: "Inter Tight Outline"; src: url("/fonts/inter-tight-outline-800.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+.svx-band-in, #cal-month .yr, .dp-month span, .tm-count, .ab-out li { font-family: "Inter Tight Outline", var(--font-display); }
