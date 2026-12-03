@@ -467,8 +467,8 @@ a.ct-v:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
 /* Gallery page: photos from the "Gallery" CMS collection */
 .gl-hero { background: #fff; color: #000; padding: 110px 0 48px; }
 .gl-title { font-size: clamp(72px, 15vw, 232px); line-height: .82; margin-top: 24px; }
-.gl-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-top: 40px; padding-top: 24px; border-top: 1px solid rgb(0 0 0 / .12); }
-.gl-count { font-weight: 600; font-size: 15px; color: #3f3f46; min-width: 80px; }
+.gl-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid rgb(0 0 0 / .12); }
+.gl-count { font-weight: 600; font-size: 15px; color: #3f3f46; min-width: 0; }
 .gl-filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
 .gl-filters[hidden] { display: none; }
 .gl-filters .chip { color: #000; border-color: rgb(0 0 0 / .2); }
@@ -873,4 +873,51 @@ a.ct-v:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
   .contact-page .ct-hero .wrap { padding-top: 36px !important; padding-bottom: 36px !important; }
   .contact-page .ct-intro { gap: 16px; }
   .contact-page .ct-book { padding-top: 40px !important; padding-bottom: 48px !important; }
+}
+
+/* Fluid layouts: keep content inside its column, including narrow phones. */
+.wrap > *, .gm > *, .g2 > *, .g3 > *, .gcal > *,
+.sp-hero-grid > *, .sp-incl-grid > *, .sp-book-grid > *, .sp-faq-grid > * { min-width: 0; }
+main :is(h1, h2, h3, p), .fld, .fld input, .fld textarea, .fld select { min-width: 0; }
+.btn { max-width: 100%; }
+.cal-card > div:first-child { flex-wrap: wrap; }
+.cal-card > div:first-child > div { flex: 0 0 auto; margin-left: auto; }
+.cal-card #cal-month { flex: 1 1 160px; }
+.sp-optional-list .sp-inc { grid-template-columns: 52px minmax(0, 1fr); }
+@media (max-width: 900px) {
+  .gl-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .gl-insta { grid-column: 2; grid-row: 1; justify-self: end; }
+  .gl-filters { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 600px) {
+  .wrap { padding-inline: clamp(16px, 5vw, 24px); }
+  header > .wrap:first-child { gap: 12px !important; }
+  header > .wrap:first-child > a { flex: 1 1 0; min-width: 0; gap: 8px !important; }
+  header > .wrap:first-child > a img:first-child { flex: 0 0 auto; width: 20px !important; height: auto !important; }
+  header > .wrap:first-child > a img:last-child { flex: 1 1 0; width: 0 !important; max-width: 184px; min-width: 0; height: auto !important; }
+  header > .wrap:first-child > div { flex: 0 0 auto; }
+  header .ib { flex-shrink: 0; }
+  main h2.h-xl { font-size: clamp(28px, 8.7vw, 48px) !important; }
+  .ct-hero h1 { font-size: clamp(28px, 8.7vw, 52px) !important; }
+  .ab-closer { font-size: clamp(28px, 8.5vw, 42px); }
+  .gl-title { font-size: clamp(40px, 16vw, 96px); line-height: .92; }
+  .gl-bar { gap: 20px 12px; margin-top: 28px; padding-top: 20px; }
+  .gl-insta { min-height: 44px; padding-inline: 16px; font-size: 14px; }
+  .gl-filters { gap: 8px; width: 100%; }
+  .gl-filters .chip { flex: 0 0 auto; min-height: 44px; padding-inline: 14px; font-size: 14px; }
+  .gl-hero { padding-top: clamp(40px, 10vw, 64px); }
+  .btn { white-space: normal; text-align: center; padding-block: 12px; }
+  .btn-sm { padding-block: 8px; }
+  .sp-bar .btn { padding-inline: 14px; }
+  .sp-bar .sp-bar-wa { padding: 0; }
+  .cal-card { padding: 16px !important; }
+  .cal-card #cal-month { font-size: clamp(24px, 6.8vw, 32px) !important; }
+  .cal-card #cal-prev, .cal-card #cal-next { width: 44px !important; height: 44px !important; }
+  #booking .mbox > div:first-child { padding: 24px 20px 0 !important; }
+  #bk-title { font-size: clamp(24px, 6.8vw, 30px) !important; }
+  .fld input, .fld textarea, .fld select { width: 100%; }
+  .dp-pop { left: 50%; width: min(340px, calc(100vw - 64px)); max-width: none; padding: 12px; transform: translateX(-50%); animation: fade .2s both; }
+  .sp-optional-list .sp-inc { grid-template-columns: 38px minmax(0, 1fr); }
+  .sp-inc { padding: 16px 14px; gap: 10px; }
+  .sp-float { max-width: calc(100% - 32px); }
 }
